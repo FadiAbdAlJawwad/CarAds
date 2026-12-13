@@ -1,5 +1,6 @@
+import 'package:car_ads/core/utils/display_labels.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
@@ -13,8 +14,7 @@ class CheckoutCarSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat('#,###');
-    final carPrice = (int.tryParse(car.price ?? '0') ?? 0) * 1000;
+    final carPrice = parseCarPriceAed(car.price);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -30,7 +30,6 @@ class CheckoutCarSummary extends StatelessWidget {
           child: ListTile(
             contentPadding: const EdgeInsets.all(12),
             leading: ClipRRect(
-
               borderRadius: BorderRadius.circular(8),
               child: _buildCarImage(),
             ),
@@ -39,11 +38,11 @@ class CheckoutCarSummary extends StatelessWidget {
               style: context.bodyBold,
             ),
             subtitle: Text(
-              '${car.year} | ${car.gearType}',
+              '${car.year} | ${localizedGearType(context, car.gearType)}',
               style: context.bodyRegular.copyWith(fontSize: 12),
             ),
             trailing: Text(
-              '${currencyFormat.format(carPrice)} ${context.loc.aed}',
+              formatAed(context, carPrice),
               style: context.bodyBold.copyWith(color: Colors.black),
             ),
           ),
@@ -67,18 +66,18 @@ class CheckoutCarSummary extends StatelessWidget {
 
     return directUrl.startsWith('http')
         ? Image.network(
-      directUrl,
-      height: size,
-      width: size,
-      fit: BoxFit.contain,
-      errorBuilder: (_, _, _) =>
-          Image.asset(ImagesManager.toyota, height: size, width: size),
-    )
+            directUrl,
+            height: size,
+            width: size,
+            fit: BoxFit.contain,
+            errorBuilder: (_, _, _) =>
+                Image.asset(ImagesManager.toyota, height: size, width: size),
+          )
         : Image.asset(
-      directUrl,
-      height: size,
-      width: size,
-      fit: BoxFit.cover,
-    );
+            directUrl,
+            height: size,
+            width: size,
+            fit: BoxFit.cover,
+          );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/common/sticky_bottom_button.dart';
 import 'package:car_ads/core/constant/color_manager.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
@@ -103,7 +104,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
       ),
       child: ListTile(
         title: Text(title, style: context.bodyBold),
-        subtitle: Text(subtitle, style: context.bodyRegular),
+        subtitle: ltrText(subtitle, style: context.bodyRegular),
         trailing: Card(
           color: isVerified
               ? ColorManager.successColor

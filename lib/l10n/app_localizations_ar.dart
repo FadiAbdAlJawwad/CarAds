@@ -1348,4 +1348,22 @@ class SAr extends S {
 
   @override
   String get merchantName => 'كار آدز';
+
+  @override
+  String get gearAutomatic => 'أوتوماتيك';
+
+  @override
+  String get gearManual => 'عادي';
+
+  @override
+  String get fuelPetrol => 'بنزين';
+
+  @override
+  String get fuelDiesel => 'ديزل';
+
+  @override
+  String get fuelElectric => 'كهرباء';
+
+  @override
+  String get fuelHybrid => 'هجين';
 }

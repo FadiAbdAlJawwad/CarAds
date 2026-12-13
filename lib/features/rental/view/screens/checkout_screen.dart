@@ -3,10 +3,10 @@ import 'package:car_ads/common/sticky_bottom_button.dart';
 import 'package:car_ads/core/constant/app_constants.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:car_ads/features/rental/logic/provider/checkout_provider.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../widgets/checkout_car_summary.dart';
 import '../widgets/checkout_form_fields.dart';
@@ -26,8 +26,7 @@ class Checkout extends StatefulWidget {
 class _CheckoutState extends State<Checkout> {
   @override
   Widget build(BuildContext context) {
-    final currencyFormat = NumberFormat('#,###');
-    final carPrice = (int.tryParse(widget.car.price ?? '') ?? 0) * 1000;
+    final carPrice = parseCarPriceAed(widget.car.price);
     final totalPayment =
         carPrice + AppConstants.shippingCost + AppConstants.taxCost;
 
@@ -98,8 +97,6 @@ class _CheckoutState extends State<Checkout> {
                   CheckoutOrderSummary(
                     car: widget.car,
                     carPrice: carPrice,
-                    currencyFormat: currencyFormat,
-                    currency: AppConstants.currency,
                   ),
                   context.addVerticalSpace(24),
                   CheckoutPriceDetails(
@@ -107,8 +104,6 @@ class _CheckoutState extends State<Checkout> {
                     shippingCost: AppConstants.shippingCost,
                     taxCost: AppConstants.taxCost,
                     totalPayment: totalPayment,
-                    currencyFormat: currencyFormat,
-                    currency: AppConstants.currency,
                   ),
                   context.addVerticalSpace(24),
                 ],

@@ -424,5 +424,11 @@
   "dateLabel": "التاريخ: {date}",
   "manageShowroomToday": "إدارة معرضك اليوم",
   "shippingAddressLabel": "عنوان الشحن",
-  "merchantName": "كار آدز"
+  "merchantName": "كار آدز",
+  "gearAutomatic": "أوتوماتيك",
+  "gearManual": "عادي",
+  "fuelPetrol": "بنزين",
+  "fuelDiesel": "ديزل",
+  "fuelElectric": "كهرباء",
+  "fuelHybrid": "هجين"
 }

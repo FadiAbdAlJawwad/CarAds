@@ -423,5 +423,11 @@
   "dateLabel": "Date : {date}",
   "manageShowroomToday": "Manage your showroom today",
   "shippingAddressLabel": "Shipping Address",
-  "merchantName": "CarAds Inc."
+  "merchantName": "CarAds Inc.",
+  "gearAutomatic": "Automatic",
+  "gearManual": "Manual",
+  "fuelPetrol": "Petrol",
+  "fuelDiesel": "Diesel",
+  "fuelElectric": "Electric",
+  "fuelHybrid": "Hybrid"
 }

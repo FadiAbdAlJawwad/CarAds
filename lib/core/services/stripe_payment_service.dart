@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:car_ads/core/constant/api_constants.dart';
+import 'package:car_ads/core/utils/stripe_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:http/http.dart' as http;
@@ -14,15 +15,15 @@ class StripePaymentService {
 
   Future<bool> makePayment({
     required BuildContext context,
-    required int amountInDollars,
-    String currency = 'usd',
+    required int amountInAed,
+    String currency = 'aed',
   }) async {
     final loc = context.loc;
     try {
-      int amountInCents = amountInDollars * 100;
+      int amountInCents = toStripeMinorUnits(amountInAed);
 
       AppLogger.info(
-        "Fetching Payment Intent for $amountInDollars $currency...",
+        "Fetching Payment Intent for $amountInAed $currency...",
       );
       String? clientSecret = await _fetchPaymentIntent(amountInCents, currency);
 

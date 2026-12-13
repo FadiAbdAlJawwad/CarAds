@@ -9,6 +9,8 @@ import '../../../../core/extension/text_style_extension.dart';
 import '../../../auth/view/widgets/slider_indicator.dart';
 import '../../../../common/car_image_extractor.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/routes/screen_name.dart';
 
@@ -113,17 +115,14 @@ class _CarsBannerState extends State<CarsBanner> {
                         currentCar.carName ?? context.loc.notAvailable,
                         style: context.titleBold18,
                       ),
-                      Row(
-                        children: [
-                          Text(
-                            '${currentCar.price}${context.loc.thousandSuffix}',
-                            style: context.inputBold16,
-                          ),
-                          Text(
-                            currentCar.purpose == 'rent' ? ' ${context.loc.aedPerDay}' : ' ${context.loc.aed}',
-                            style: context.inputRegular16,
-                          ),
-                        ],
+                      Text(
+                        formatAed(
+                          context,
+                          parseCarPriceAed(currentCar.price),
+                          compact: true,
+                          perDay: currentCar.purpose == 'rent',
+                        ),
+                        style: context.inputBold16,
                       ),
                     ],
                   ),
@@ -134,7 +133,7 @@ class _CarsBannerState extends State<CarsBanner> {
                       children: [
                         SvgPicture.asset(ImagesManager.gear),
                         Text(
-                          currentCar.gearType ?? context.loc.notAvailable,
+                          localizedGearType(context, currentCar.gearType),
                           style: context.inputRegular14.copyWith(
                             color: Colors.grey,
                           ),
@@ -150,7 +149,7 @@ class _CarsBannerState extends State<CarsBanner> {
                         const VerticalDivider(color: Colors.grey, thickness: 1),
                         SvgPicture.asset(ImagesManager.fuel),
                         Text(
-                          currentCar.fuel ?? context.loc.notAvailable,
+                          localizedFuel(context, currentCar.fuel),
                           style: context.inputRegular14.copyWith(
                             color: Colors.grey,
                           ),

@@ -11,6 +11,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import '../../logic/helper/suggested_ads.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
 import '../widgets/car_features_card.dart';
@@ -73,17 +74,14 @@ class _CarDetailsFormState extends State<CarDetailsForm> {
                     widget.car.carName ?? context.loc.noName,
                     style: context.bodyBold,
                   ),
-                  Row(
-                    children: [
-                      Text(
-                        '${widget.car.price ?? 0}${context.loc.thousandSuffix}',
-                        style: context.bodyBold,
-                      ),
-                      Text(
-                        isRent ? ' ${context.loc.aedPerDay}' : ' ${context.loc.aed}',
-                        style: context.bodyRegular,
-                      ),
-                    ],
+                  Text(
+                    formatAed(
+                      context,
+                      parseCarPriceAed(widget.car.price),
+                      compact: true,
+                      perDay: isRent,
+                    ),
+                    style: context.bodyBold,
                   ),
                 ],
               ),

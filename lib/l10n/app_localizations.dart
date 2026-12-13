@@ -2568,6 +2568,42 @@ abstract class S {
   /// In en, this message translates to:
   /// **'CarAds Inc.'**
   String get merchantName;
+
+  /// No description provided for @gearAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get gearAutomatic;
+
+  /// No description provided for @gearManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get gearManual;
+
+  /// No description provided for @fuelPetrol.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrol'**
+  String get fuelPetrol;
+
+  /// No description provided for @fuelDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get fuelDiesel;
+
+  /// No description provided for @fuelElectric.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric'**
+  String get fuelElectric;
+
+  /// No description provided for @fuelHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get fuelHybrid;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

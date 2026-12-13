@@ -4,6 +4,7 @@ import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/core/routes/app_router.dart';
 import 'package:car_ads/core/routes/screen_name.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../model/history_order.dart';
@@ -15,30 +16,27 @@ class HistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String statusText;
+    final String statusText = localizedRequestStatus(context, order.status);
     Color statusColor;
 
     switch (order.status.toLowerCase().trim()) {
       case 'pending':
-        statusText = context.loc.statusPending;
         statusColor = ColorManager.alertColor;
         break;
       case 'accepted':
       case 'approved':
       case 'active':
-        statusText = context.loc.statusActive;
         statusColor = ColorManager.successColor;
         break;
       case 'rejected':
-        statusText = context.loc.statusCanceled;
         statusColor = ColorManager.warningColor;
         break;
       case 'complete':
-        statusText = context.loc.statusEnded;
+      case 'completed':
+      case 'ended':
         statusColor = Colors.black;
         break;
       default:
-        statusText = order.status;
         statusColor = Colors.grey;
     }
 

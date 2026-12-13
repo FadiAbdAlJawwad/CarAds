@@ -1,3 +1,5 @@
+import 'package:car_ads/core/utils/display_labels.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:car_ads/core/utils/url_formatter.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/constant/color_manager.dart';
@@ -39,17 +41,14 @@ class CarAdsCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             context.addVerticalSpace(4),
-            Row(
-              children: [
-                Text(
-                  '${car.price ?? 0} ${context.loc.thousandSuffix}',
-                  style: context.inputBold14,
-                ),
-                Text(
-                  ' ${car.purpose == 'rent' ? context.loc.aedPerDay : context.loc.aed}',
-                  style: context.inputRegular14,
-                ),
-              ],
+            Text(
+              formatAed(
+                context,
+                parseCarPriceAed(car.price),
+                compact: true,
+                perDay: car.purpose == 'rent',
+              ),
+              style: context.inputBold14,
             ),
             context.addVerticalSpace(4),
             Row(
@@ -73,7 +72,7 @@ class CarAdsCard extends StatelessWidget {
                 Card(
                   color: ColorManager.backgroundColor,
                   child: Text(
-                    car.gearType ?? '',
+                    localizedGearType(context, car.gearType),
                     style: context.inputRegular14.copyWith(
                       fontSize: 12,
                       color: ColorManager.gearTypeColor,

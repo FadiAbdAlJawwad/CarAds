@@ -1,10 +1,11 @@
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/core/constant/color_manager.dart';
 import 'package:car_ads/core/constant/images_manager.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/core/routes/app_router.dart';
 import 'package:car_ads/core/routes/screen_name.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../../../../common/primary_app_bar.dart';
 import 'package:car_ads/common/sticky_bottom_button.dart';
@@ -49,22 +50,22 @@ class ConfirmRentScreen extends StatelessWidget {
             bottomNavigationBar: isViewMode
                 ? null
                 : StickyBottomButton(
-              text: model.order?.purpose == 'rent'
-                  ? context.loc.confirmRentTitle
-                  : context.loc.confirmBuyTitle,
-              onPressed: () {
-                AppRouter.goToAndRemove(
-                  screenName: ScreenName.rentalCompletedScreen,
-                );
-              },
-            ),
+                    text: model.order?.purpose == 'rent'
+                        ? context.loc.confirmRentTitle
+                        : context.loc.confirmBuyTitle,
+                    onPressed: () {
+                      AppRouter.goToAndRemove(
+                        screenName: ScreenName.rentalCompletedScreen,
+                      );
+                    },
+                  ),
             body: model.isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : model.error != null
-                ? Center(child: Text(model.error!))
-                : model.order == null
-                ? Center(child: Text(context.loc.orderDetailsNotFound))
-                : _buildOrderDetails(context, model.order!),
+                    ? Center(child: Text(model.error!))
+                    : model.order == null
+                        ? Center(child: Text(context.loc.orderDetailsNotFound))
+                        : _buildOrderDetails(context, model.order!),
           );
         },
       ),
@@ -72,7 +73,6 @@ class ConfirmRentScreen extends StatelessWidget {
   }
 
   Widget _buildOrderDetails(BuildContext context, CheckoutOrder order) {
-    final currencyFormat = NumberFormat('#,###');
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -100,7 +100,7 @@ class ConfirmRentScreen extends StatelessWidget {
             ),
             title: Text(order.getLocalizedCarName(context), style: context.bodyBold),
             trailing: Text(
-              '${currencyFormat.format(order.carPrice)}${context.loc.thousandSuffix} ${order.getLocalizedCurrency(context)}',
+              formatAed(context, order.carPrice),
               style: context.bodyBold,
             ),
           ).padVerticalSymmetric(16),
@@ -144,7 +144,7 @@ class ConfirmRentScreen extends StatelessWidget {
               context.loc.phoneNumberHint,
               style: context.inputRegular14.copyWith(fontSize: 12),
             ),
-            subtitle: Text(order.phoneNumber, style: context.inputRegular14),
+            subtitle: ltrText(order.phoneNumber, style: context.inputRegular14),
           ),
         ),
         context.addVerticalSpace(24),
@@ -153,8 +153,6 @@ class ConfirmRentScreen extends StatelessWidget {
           shippingCost: order.shippingCost,
           taxCost: order.taxCost,
           totalPayment: order.totalPayment,
-          currencyFormat: currencyFormat,
-          currency: order.getLocalizedCurrency(context),
         ),
       ],
     );

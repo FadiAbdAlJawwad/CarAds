@@ -1,4 +1,5 @@
 import 'package:car_ads/common/loading_overlay.dart';
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/core/constant/color_manager.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
@@ -6,6 +7,8 @@ import 'package:car_ads/common/car_image_extractor.dart';
 import 'package:car_ads/common/show_snack_bar.dart';
 import 'package:car_ads/features/showroom/logic/provider/showroom_provider.dart';
 import 'package:car_ads/features/showroom/model/rent_request_model.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -86,22 +89,13 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                           widget.requestModel.carName,
                           style: context.titleBold18,
                         ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              widget.requestModel.price,
-                              style: context.titleBold18.copyWith(fontSize: 16),
-                            ),
-                            Text(
-                              widget.requestModel.isRent
-                                  ? ' ${context.loc.aedPerDay}'
-                                  : ' ${context.loc.aed}',
-                              style: context.titleRegular18.copyWith(
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
+                        trailing: Text(
+                          formatAed(
+                            context,
+                            parseRequestPriceAed(widget.requestModel.price),
+                            perDay: widget.requestModel.isRent,
+                          ),
+                          style: context.titleBold18.copyWith(fontSize: 16),
                         ),
                       ).padVerticalSymmetric(16),
                     ),
@@ -139,12 +133,16 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                             context,
                             context.loc.phoneNumberLabel,
                             widget.requestModel.phoneNumber ?? context.loc.notAvailable,
+                            isPhone: true,
                           ),
                           context.addVerticalSpace(16),
                           _buildDetailRow(
                             context,
                             context.loc.statusLabel,
-                            widget.requestModel.status.toUpperCase(),
+                            localizedRequestStatus(
+                              context,
+                              widget.requestModel.status,
+                            ),
                             valueColor: _getStatusColor(
                               widget.requestModel.status,
                             ),
@@ -220,18 +218,22 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
       String label,
       String value, {
         Color? valueColor,
+        bool isPhone = false,
       }) {
+    final style = context.bodyRegular.copyWith(
+      fontWeight: FontWeight.bold,
+      color: valueColor,
+    );
     return Row(
       children: [
         Text(label, style: context.bodyRegular.copyWith(color: Colors.grey)),
         Expanded(
-          child: Text(
-            value,
-            style: context.bodyRegular.copyWith(
-              fontWeight: FontWeight.bold,
-              color: valueColor,
-            ),
-          ),
+          child: isPhone
+              ? ltrText(value, style: style)
+              : Text(
+                  value,
+                  style: style,
+                ),
         ),
       ],
     );

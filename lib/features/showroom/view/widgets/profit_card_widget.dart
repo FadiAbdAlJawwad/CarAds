@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class ProfitCardWidget extends StatelessWidget {
   final String title;
   final String amount;
-  final String percentage;
+  final String? percentage;
   final bool isPositive;
   final Color backgroundColor;
   final Color textColor;
@@ -14,8 +14,8 @@ class ProfitCardWidget extends StatelessWidget {
     super.key,
     required this.title,
     required this.amount,
-    required this.percentage,
-    required this.isPositive,
+    this.percentage,
+    this.isPositive = true,
     required this.backgroundColor,
     required this.textColor,
   });
@@ -54,27 +54,29 @@ class ProfitCardWidget extends StatelessWidget {
                 fontSize: 20,
               ),
             ),
-            context.addVerticalSpace(12),
-            Row(
-              children: [
-                Icon(
-                  isPositive ? Icons.trending_up : Icons.trending_down,
-                  size: 16,
-                  color: isPositive ? Colors.green : Colors.red,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  context.loc.percentageDisplay(
-                    isPositive ? '+' : '-',
-                    percentage,
-                  ),
-                  style: context.bodyBold.copyWith(
+            if (percentage != null) ...[
+              context.addVerticalSpace(12),
+              Row(
+                children: [
+                  Icon(
+                    isPositive ? Icons.trending_up : Icons.trending_down,
+                    size: 16,
                     color: isPositive ? Colors.green : Colors.red,
-                    fontSize: 12,
                   ),
-                ),
-              ],
-            ),
+                  const SizedBox(width: 4),
+                  Text(
+                    context.loc.percentageDisplay(
+                      isPositive ? '+' : '-',
+                      percentage!,
+                    ),
+                    style: context.bodyBold.copyWith(
+                      color: isPositive ? Colors.green : Colors.red,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

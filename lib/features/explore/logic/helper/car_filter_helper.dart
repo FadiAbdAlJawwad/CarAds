@@ -1,3 +1,4 @@
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:car_ads/features/explore/logic/provider/car_ads_provider.dart';
 import '../../model/car_card_model.dart';
 
@@ -16,7 +17,7 @@ class CarFilterHelper {
       bool match = true;
 
       // Price Filter
-      final carPrice = (int.tryParse(car.price ?? '0') ?? 0) * 1000;
+      final carPrice = parseCarPriceAed(car.price);
       match &=
           (carPrice >= filter.priceRange.start &&
           carPrice <= filter.priceRange.end);

@@ -12,6 +12,7 @@ import 'package:car_ads/core/services/notification_service.dart';
 import 'package:car_ads/core/services/location_service.dart';
 import 'package:car_ads/features/home/model/map_selection_result.dart';
 import 'package:car_ads/core/extension/rental_date_extension.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
@@ -193,7 +194,7 @@ class CheckoutProvider with ChangeNotifier {
       final userName = authProvider.state.user?.name ?? loc.unknownUser;
       final profilePhone = authProvider.state.user?.phone;
 
-      final carPrice = (int.tryParse(car.price ?? '0') ?? 0) * 1000;
+      final carPrice = parseCarPriceAed(car.price);
       final totalPayment =
           carPrice + AppConstants.shippingCost + AppConstants.taxCost;
 
@@ -230,13 +231,13 @@ class CheckoutProvider with ChangeNotifier {
         purpose: car.purpose,
       );
 
-      final int amountInDollars = totalPayment ~/ 1000;
+      final int amountInAed = totalPayment;
 
-      AppLogger.info("Initiating Stripe payment for $amountInDollars USD");
+      AppLogger.info("Initiating Stripe payment for $amountInAed ${AppConstants.currency}");
 
       bool isPaymentSuccessful = await StripePaymentService().makePayment(
         context: context,
-        amountInDollars: amountInDollars,
+        amountInAed: amountInAed,
         currency: AppConstants.currency.toLowerCase(),
       );
 

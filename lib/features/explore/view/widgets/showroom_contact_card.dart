@@ -1,3 +1,4 @@
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/routes/app_router.dart';
 import 'package:car_ads/core/routes/screen_name.dart';
@@ -41,7 +42,7 @@ class ShowroomContactCard extends StatelessWidget {
           ),
           leading: _buildAvatar(),
           title: Text(showroomName, style: context.bodyBold),
-          subtitle: Text(
+          subtitle: ltrText(
             phoneNumber,
             style: context.bodyRegular.copyWith(color: Colors.grey),
           ),

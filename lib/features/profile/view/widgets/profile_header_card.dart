@@ -1,3 +1,4 @@
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/common/network_custom_image_widget.dart';
 import 'package:car_ads/common/skeleton.dart';
 import 'package:car_ads/core/constant/color_manager.dart';
@@ -46,7 +47,7 @@ class ProfileHeaderCard extends StatelessWidget {
             : Text(name!, style: context.bodyBold),
         subtitle: phone == null
             ? const Skeleton(height: 15, width: 120).padVerticalSymmetric(4)
-            : Text(
+            : ltrText(
                 phone!,
                 style: context.bodyRegular.copyWith(color: Colors.grey),
               ),
