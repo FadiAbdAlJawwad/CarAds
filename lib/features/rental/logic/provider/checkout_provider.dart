@@ -230,13 +230,13 @@ class CheckoutProvider with ChangeNotifier {
         purpose: car.purpose,
       );
 
-      final int amountInDollars = totalPayment ~/ 1000;
+      final int amountInAed = totalPayment;
 
-      AppLogger.info("Initiating Stripe payment for $amountInDollars USD");
+      AppLogger.info("Initiating Stripe payment for $amountInAed ${AppConstants.currency}");
 
       bool isPaymentSuccessful = await StripePaymentService().makePayment(
         context: context,
-        amountInDollars: amountInDollars,
+        amountInAed: amountInAed,
         currency: AppConstants.currency.toLowerCase(),
       );
 
