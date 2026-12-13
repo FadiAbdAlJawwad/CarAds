@@ -1,3 +1,4 @@
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/core/constant/color_manager.dart';
 import 'package:car_ads/core/constant/images_manager.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
@@ -143,7 +144,7 @@ class ConfirmRentScreen extends StatelessWidget {
               context.loc.phoneNumberHint,
               style: context.inputRegular14.copyWith(fontSize: 12),
             ),
-            subtitle: Text(order.phoneNumber, style: context.inputRegular14),
+            subtitle: ltrText(order.phoneNumber, style: context.inputRegular14),
           ),
         ),
         context.addVerticalSpace(24),

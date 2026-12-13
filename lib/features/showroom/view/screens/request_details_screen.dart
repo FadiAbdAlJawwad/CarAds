@@ -1,4 +1,5 @@
 import 'package:car_ads/common/loading_overlay.dart';
+import 'package:car_ads/common/ltr_text.dart';
 import 'package:car_ads/core/constant/color_manager.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
@@ -132,6 +133,7 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                             context,
                             context.loc.phoneNumberLabel,
                             widget.requestModel.phoneNumber ?? context.loc.notAvailable,
+                            isPhone: true,
                           ),
                           context.addVerticalSpace(16),
                           _buildDetailRow(
@@ -216,18 +218,22 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
       String label,
       String value, {
         Color? valueColor,
+        bool isPhone = false,
       }) {
+    final style = context.bodyRegular.copyWith(
+      fontWeight: FontWeight.bold,
+      color: valueColor,
+    );
     return Row(
       children: [
         Text(label, style: context.bodyRegular.copyWith(color: Colors.grey)),
         Expanded(
-          child: Text(
-            value,
-            style: context.bodyRegular.copyWith(
-              fontWeight: FontWeight.bold,
-              color: valueColor,
-            ),
-          ),
+          child: isPhone
+              ? ltrText(value, style: style)
+              : Text(
+                  value,
+                  style: style,
+                ),
         ),
       ],
     );
