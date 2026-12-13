@@ -2,6 +2,7 @@ import 'package:car_ads/common/skeleton.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/routes/app_router.dart';
 import 'package:car_ads/core/routes/screen_name.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:car_ads/features/showroom/model/rent_request_model.dart';
 import 'package:car_ads/features/showroom/logic/provider/showroom_provider.dart';
 import 'package:flutter/material.dart';
@@ -75,20 +76,20 @@ class _ShowroomHomeScreenState extends State<ShowroomHomeScreen> {
                     children: [
                       ProfitCardWidget(
                         title: context.loc.salesProfit,
-                        amount:
-                        '\$${showroomProvider.salesProfit.toStringAsFixed(0)}',
-                        percentage: '0.0',
-                        isPositive: true,
+                        amount: formatAed(
+                          context,
+                          showroomProvider.salesProfit.round(),
+                        ),
                         backgroundColor: const Color(0xFF1A1D1E),
                         textColor: Colors.white,
                       ),
                       const SizedBox(width: 16),
                       ProfitCardWidget(
                         title: context.loc.rentProfit,
-                        amount:
-                        '\$${showroomProvider.rentProfit.toStringAsFixed(0)}',
-                        percentage: '0.0',
-                        isPositive: true,
+                        amount: formatAed(
+                          context,
+                          showroomProvider.rentProfit.round(),
+                        ),
                         backgroundColor: Colors.white,
                         textColor: Colors.black,
                       ),
