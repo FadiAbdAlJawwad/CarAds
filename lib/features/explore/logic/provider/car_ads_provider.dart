@@ -29,8 +29,8 @@ class FilterModel {
     this.startYear,
     this.endYear,
     this.searchQuery = '',
-  })  : brand = brand ?? S.current.allCars,
-        condition = condition ?? S.current.all;
+  })  : brand = brand ?? 'All Cars',
+        condition = condition ?? 'All';
 
   FilterModel copyWith({
     String? brand,
