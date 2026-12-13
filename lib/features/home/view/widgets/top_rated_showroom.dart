@@ -101,24 +101,25 @@ class _TopRatedShowroomState extends State<TopRatedShowroom> {
                           ],
                         ),
                         context.addVerticalSpace(4),
-                        Card(
-                          elevation: 0,
-                          color: ColorManager.ratingColor,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                showroom.showroomRating?.toString() ??
-                                    context.loc.notAvailable,
-                              ),
-                              const Icon(
-                                Icons.star,
-                                color: Colors.amber,
-                                size: 16,
-                              ),
-                            ],
-                          ).padSymmetric(8),
-                        ),
+                        if (showroom.showroomRating != null &&
+                            showroom.showroomRating! > 0)
+                          Card(
+                            elevation: 0,
+                            color: ColorManager.ratingColor,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  showroom.showroomRating!.toString(),
+                                ),
+                                const Icon(
+                                  Icons.star,
+                                  color: Colors.amber,
+                                  size: 16,
+                                ),
+                              ],
+                            ).padSymmetric(8),
+                          ),
                       ],
                     ).pad(8),
                   ),
