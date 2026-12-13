@@ -47,10 +47,21 @@ class LocationService {
 
       final Placemark place = placemarks[0];
 
-      return "${place.street ?? ''}, ${place.locality ?? ''}, ${place.country ?? ''}";
+      final address = formatAddress(place.street, place.locality, place.country);
+      return address.isEmpty ? loc.unknownLocation : address;
     } catch (e) {
       AppLogger.error("Error getting address from coordinates", e);
       rethrow;
     }
   }
+}
+
+/// Formats address parts into a single comma-separated string.
+/// Drops null or empty-after-trim parts, joining remaining parts with ', '.
+String formatAddress(String? street, String? locality, String? country) {
+  final parts = [street, locality, country]
+      .where((s) => s != null && s.trim().isNotEmpty)
+      .map((s) => s!.trim())
+      .toList();
+  return parts.join(', ');
 }
