@@ -6,6 +6,14 @@
 
 A Flutter marketplace that connects customers with car showrooms. Customers browse, buy or rent cars; showroom owners list cars and manage incoming requests. The whole app is available in Arabic (right-to-left) and English.
 
+## Screenshots
+
+![CarAds customer app: home, explore, filters, car details and Stripe test-mode checkout](docs/screenshots/carads-customer.png)
+
+![CarAds in Arabic (RTL): order history and showroom request review](docs/screenshots/carads-arabic-showroom.png)
+
+> Screens use demo data; contact details are placeholders. Payments run in Stripe test mode.
+
 ## Features
 
 | Area | What it does |
