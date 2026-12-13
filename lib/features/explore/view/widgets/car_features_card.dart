@@ -1,5 +1,6 @@
 import 'package:car_ads/core/constant/images_manager.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:flutter/material.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
 import 'car_features.dart';
@@ -15,13 +16,19 @@ class CarFeaturesCard extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            CarFeatures(assetName: ImagesManager.fuel, label: car.fuel!),
+            CarFeatures(
+              assetName: ImagesManager.fuel,
+              label: localizedFuel(context, car.fuel),
+            ),
             const VerticalDivider(color: Colors.grey, thickness: 1),
-            CarFeatures(assetName: ImagesManager.seats, label: car.seats!),
+            CarFeatures(assetName: ImagesManager.seats, label: car.seats ?? context.loc.notAvailable),
             const VerticalDivider(color: Colors.grey, thickness: 1),
-            CarFeatures(assetName: ImagesManager.doors, label: car.doors!),
+            CarFeatures(assetName: ImagesManager.doors, label: car.doors ?? context.loc.notAvailable),
             const VerticalDivider(color: Colors.grey, thickness: 1),
-            CarFeatures(assetName: ImagesManager.gear, label: car.gearType!),
+            CarFeatures(
+              assetName: ImagesManager.gear,
+              label: localizedGearType(context, car.gearType),
+            ),
           ],
         ).padVerticalSymmetric(11).padSymmetric(16),
       ),

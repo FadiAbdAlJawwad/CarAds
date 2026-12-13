@@ -1,3 +1,4 @@
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:car_ads/core/utils/url_formatter.dart';
 import 'package:flutter/material.dart';
@@ -71,7 +72,7 @@ class CarAdsCard extends StatelessWidget {
                 Card(
                   color: ColorManager.backgroundColor,
                   child: Text(
-                    car.gearType ?? '',
+                    localizedGearType(context, car.gearType),
                     style: context.inputRegular14.copyWith(
                       fontSize: 12,
                       color: ColorManager.gearTypeColor,

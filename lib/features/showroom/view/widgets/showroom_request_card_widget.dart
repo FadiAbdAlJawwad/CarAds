@@ -3,6 +3,7 @@ import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/core/routes/app_router.dart';
 import 'package:car_ads/core/routes/screen_name.dart';
 import 'package:car_ads/features/showroom/model/rent_request_model.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -100,7 +101,7 @@ class ShowroomRequestCardWidget extends StatelessWidget {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          _getLocalizedStatus(context, request.status).toUpperCase(),
+                          localizedRequestStatus(context, request.status),
                           style: TextStyle(
                             color: _getStatusColor(request.status),
                             fontSize: 10,
@@ -117,23 +118,6 @@ class ShowroomRequestCardWidget extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _getLocalizedStatus(BuildContext context, String status) {
-    switch (status.toLowerCase()) {
-      case 'pending':
-        return context.loc.statusPending;
-      case 'approved':
-      case 'accepted':
-      case 'active':
-        return context.loc.statusActive;
-      case 'rejected':
-        return context.loc.statusCanceled;
-      case 'complete':
-        return context.loc.statusEnded;
-      default:
-        return status;
-    }
   }
 
   Color _getStatusColor(String status) {

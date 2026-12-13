@@ -3639,6 +3639,36 @@ class S {
       args: [],
     );
   }
+
+  /// `Automatic`
+  String get gearAutomatic {
+    return Intl.message('Automatic', name: 'gearAutomatic', desc: '', args: []);
+  }
+
+  /// `Manual`
+  String get gearManual {
+    return Intl.message('Manual', name: 'gearManual', desc: '', args: []);
+  }
+
+  /// `Petrol`
+  String get fuelPetrol {
+    return Intl.message('Petrol', name: 'fuelPetrol', desc: '', args: []);
+  }
+
+  /// `Diesel`
+  String get fuelDiesel {
+    return Intl.message('Diesel', name: 'fuelDiesel', desc: '', args: []);
+  }
+
+  /// `Electric`
+  String get fuelElectric {
+    return Intl.message('Electric', name: 'fuelElectric', desc: '', args: []);
+  }
+
+  /// `Hybrid`
+  String get fuelHybrid {
+    return Intl.message('Hybrid', name: 'fuelHybrid', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

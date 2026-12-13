@@ -6,6 +6,7 @@ import 'package:car_ads/common/car_image_extractor.dart';
 import 'package:car_ads/common/show_snack_bar.dart';
 import 'package:car_ads/features/showroom/logic/provider/showroom_provider.dart';
 import 'package:car_ads/features/showroom/model/rent_request_model.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -136,7 +137,10 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                           _buildDetailRow(
                             context,
                             context.loc.statusLabel,
-                            widget.requestModel.status.toUpperCase(),
+                            localizedRequestStatus(
+                              context,
+                              widget.requestModel.status,
+                            ),
                             valueColor: _getStatusColor(
                               widget.requestModel.status,
                             ),

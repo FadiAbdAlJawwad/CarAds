@@ -1,3 +1,4 @@
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
@@ -37,7 +38,7 @@ class CheckoutCarSummary extends StatelessWidget {
               style: context.bodyBold,
             ),
             subtitle: Text(
-              '${car.year} | ${car.gearType}',
+              '${car.year} | ${localizedGearType(context, car.gearType)}',
               style: context.bodyRegular.copyWith(fontSize: 12),
             ),
             trailing: Text(

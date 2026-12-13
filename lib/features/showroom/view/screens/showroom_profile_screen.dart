@@ -4,6 +4,7 @@ import 'package:car_ads/core/constant/images_manager.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/features/explore/logic/provider/car_ads_provider.dart';
 import 'package:car_ads/features/showroom/view/widgets/showroom_ad_actions.dart';
+import 'package:car_ads/core/utils/display_labels.dart';
 import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -156,7 +157,7 @@ class _ShowroomProfileScreenState extends State<ShowroomProfileScreen> {
                                     children: [
                                       SvgPicture.asset(ImagesManager.gear),
                                       Text(
-                                        car.gearType ?? context.loc.notAvailable,
+                                        localizedGearType(context, car.gearType),
                                         style: context.inputRegular14.copyWith(
                                           color: Colors.grey,
                                         ),

@@ -1355,4 +1355,22 @@ class SEn extends S {
 
   @override
   String get merchantName => 'CarAds Inc.';
+
+  @override
+  String get gearAutomatic => 'Automatic';
+
+  @override
+  String get gearManual => 'Manual';
+
+  @override
+  String get fuelPetrol => 'Petrol';
+
+  @override
+  String get fuelDiesel => 'Diesel';
+
+  @override
+  String get fuelElectric => 'Electric';
+
+  @override
+  String get fuelHybrid => 'Hybrid';
 }
