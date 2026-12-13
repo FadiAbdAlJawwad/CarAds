@@ -3,6 +3,7 @@ import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/core/routes/app_router.dart';
 import 'package:car_ads/core/routes/screen_name.dart';
 import 'package:car_ads/features/showroom/model/rent_request_model.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -64,24 +65,13 @@ class ShowroomRequestCardWidget extends StatelessWidget {
                     children: [
                       Text(request.carName, style: context.bodyBold),
                       if (request.price.isNotEmpty)
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: request.price,
-                                style: context.bodyBold.copyWith(
-                                  color: Colors.black,
-                                ),
-                              ),
-                              TextSpan(
-                                text: request.isRent ? context.loc.perDay : '',
-                                style: context.bodyRegular.copyWith(
-                                  color: Colors.grey,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          formatAed(
+                            context,
+                            parseRequestPriceAed(request.price),
+                            perDay: request.isRent,
                           ),
+                          style: context.bodyBold.copyWith(color: Colors.black),
                         ),
                     ],
                   ),

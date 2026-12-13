@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:car_ads/features/showroom/model/booking_model.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -66,24 +67,15 @@ class RentRequestCard extends StatelessWidget {
                       booking.carName,
                       style: context.bodyBold.copyWith(color: Colors.black),
                     ),
-                    RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: '${booking.pricePerDay.toInt()}${context.loc.aed}',
-                            style: context.bodyBold.copyWith(
-                              color: Colors.black,
-                              fontSize: 14,
-                            ),
-                          ),
-                          TextSpan(
-                            text: booking.isRent ? context.loc.perDay : '',
-                            style: context.bodyRegular.copyWith(
-                              color: Colors.black,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
+                    Text(
+                      formatAed(
+                        context,
+                        booking.pricePerDay.toInt(),
+                        perDay: booking.isRent,
+                      ),
+                      style: context.bodyBold.copyWith(
+                        color: Colors.black,
+                        fontSize: 14,
                       ),
                     ),
                   ],

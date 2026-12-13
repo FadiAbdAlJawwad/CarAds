@@ -1,15 +1,13 @@
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class CheckoutPriceDetails extends StatelessWidget {
   final int carPrice;
   final int shippingCost;
   final int taxCost;
   final int totalPayment;
-  final NumberFormat currencyFormat;
-  final String currency;
 
   const CheckoutPriceDetails({
     super.key,
@@ -17,21 +15,19 @@ class CheckoutPriceDetails extends StatelessWidget {
     required this.shippingCost,
     required this.taxCost,
     required this.totalPayment,
-    required this.currencyFormat,
-    required this.currency,
   });
 
   Widget _buildPriceRow(
-      BuildContext context,
-      String label,
-      int amount, {
-        bool isTotal = false,
-      }) {
+    BuildContext context,
+    String label,
+    int amount, {
+    bool isTotal = false,
+  }) {
     final color = isTotal ? null : Colors.grey;
     return ListTile(
       title: Text(label, style: context.bodyRegular),
       trailing: Text(
-        '${currencyFormat.format(amount)} $currency',
+        formatAed(context, amount),
         style: context.bodyBold.copyWith(color: color),
       ),
     );

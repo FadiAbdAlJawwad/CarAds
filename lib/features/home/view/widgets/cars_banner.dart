@@ -9,6 +9,7 @@ import '../../../../core/extension/text_style_extension.dart';
 import '../../../auth/view/widgets/slider_indicator.dart';
 import '../../../../common/car_image_extractor.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/routes/screen_name.dart';
 
@@ -113,17 +114,14 @@ class _CarsBannerState extends State<CarsBanner> {
                         currentCar.carName ?? context.loc.notAvailable,
                         style: context.titleBold18,
                       ),
-                      Row(
-                        children: [
-                          Text(
-                            '${currentCar.price}${context.loc.thousandSuffix}',
-                            style: context.inputBold16,
-                          ),
-                          Text(
-                            currentCar.purpose == 'rent' ? ' ${context.loc.aedPerDay}' : ' ${context.loc.aed}',
-                            style: context.inputRegular16,
-                          ),
-                        ],
+                      Text(
+                        formatAed(
+                          context,
+                          parseCarPriceAed(currentCar.price),
+                          compact: true,
+                          perDay: currentCar.purpose == 'rent',
+                        ),
+                        style: context.inputBold16,
                       ),
                     ],
                   ),

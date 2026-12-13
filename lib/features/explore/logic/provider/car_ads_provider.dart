@@ -3,6 +3,7 @@ import 'package:car_ads/core/constant/app_constants.dart';
 import 'package:car_ads/core/services/car_firestore_service.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
 import 'package:car_ads/generated/l10n.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -136,7 +137,7 @@ class CarAdsProvider with ChangeNotifier {
     }
 
     temp = temp.where((car) {
-      final carPrice = (int.tryParse(car.price ?? '0') ?? 0) * 1000;
+      final carPrice = parseCarPriceAed(car.price);
       return carPrice >= filter.priceRange.start &&
           carPrice <= filter.priceRange.end;
     }).toList();

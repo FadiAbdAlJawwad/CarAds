@@ -1,5 +1,6 @@
 import 'package:car_ads/core/constant/app_constants.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
+import 'package:car_ads/core/utils/price_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/extension/text_style_extension.dart';
@@ -13,10 +14,8 @@ class FilterPriceRangeSection extends StatelessWidget {
     final provider = context.watch<CarAdsProvider>();
     final priceRange = provider.tempFilter.priceRange;
 
-    final String startPrice = (priceRange.start / 1000).round().toString();
-    final String endPrice = (priceRange.end / 1000).round().toString();
-    final String suffix = context.loc.thousandSuffix;
-    final String currency = context.loc.aed;
+    final startFormatted = formatAed(context, priceRange.start.round(), compact: true);
+    final endFormatted = formatAed(context, priceRange.end.round(), compact: true);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,7 +25,7 @@ class FilterPriceRangeSection extends StatelessWidget {
           children: [
             Text(context.loc.priceRange, style: context.titleBold18),
             Text(
-              '$startPrice$suffix $currency - $endPrice$suffix $currency',
+              '$startFormatted - $endFormatted',
               style: context.bodyBold,
             ),
           ],
