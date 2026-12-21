@@ -1,5 +1,6 @@
 # CarAds — Car Buy & Rent Marketplace
 
+[![CI](https://github.com/FadiAbdAlJawwad/CarAds/actions/workflows/ci.yml/badge.svg)](https://github.com/FadiAbdAlJawwad/CarAds/actions/workflows/ci.yml)
 [![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Firebase](https://img.shields.io/badge/Firebase-039BE5?logo=firebase&logoColor=white)](https://firebase.google.com)
 [![Stripe](https://img.shields.io/badge/Stripe-635BFF?logo=stripe&logoColor=white)](https://stripe.com)
