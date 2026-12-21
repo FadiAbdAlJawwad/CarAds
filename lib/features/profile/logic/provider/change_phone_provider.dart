@@ -64,7 +64,7 @@ class ChangePhoneProvider extends ChangeNotifier {
           completer.complete(null);
         },
       );
-      return completer.future;
+      return await completer.future;
     } catch (e) {
       _setLoading(false);
       if (context.mounted) {

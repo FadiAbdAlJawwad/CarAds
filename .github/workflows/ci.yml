@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      # pubspec.yaml still declares .env as an asset (removed on Day 4).
+      # CI gets an empty placeholder: no secret or endpoint ever reaches the runner.
+      - name: Create placeholder .env
+        run: |
+          cat > .env <<'ENV'
+          STRIPE_PUBLISHABLE_KEY=
+          STRIPE_PAYMENT_URL=
+          FCM_NOTIFICATION_URL=
+          DRIVE_UPLOAD_URL=
+          ENV
+
+      - run: flutter pub get
+
+      # Errors and warnings fail the build. The remaining infos
+      # (use_build_context_synchronously, deprecated Radio API) are tracked debt.
+      - run: flutter analyze --no-fatal-infos
+
+      - run: flutter test
