@@ -61,17 +61,17 @@ const end = Timestamp.fromDate(new Date('2027-01-03T09:00:00Z'));
 const order = (extra = {}) => ({
   license_number: '12345', id_number: '1234567', phone_number: '+970590000000',
   nationalId: '1234567', driverLicenseNo: '12345', phoneNumber: '+970590000000',
-  rental_start: start, rental_end: end, total_payment: 29000,
+  rental_start: start, rental_end: end, total_payment: 56000,
   payment_currency: 'AED', created_at: serverTimestamp(), shipping_cost: 1000,
   tax_cost: 1000, car_name: 'Toyota', carID: 'car1',
   car_image: 'https://example.com/car.png', car_price: 27000,
   user_email: 'customer@example.com', userId: CUSTOMER, location: 'Gaza',
-  showroomID: SHOWROOM, purpose: 'rent',
+  showroomID: SHOWROOM, purpose: 'rent', payment_status: 'pending',
   ...extra,
 });
 
 const request = (extra = {}) => ({
-  requestId: 'order1', carId: 'car1', carName: 'Toyota', price: '29000',
+  requestId: 'order1', carId: 'car1', carName: 'Toyota', price: '56000',
   showroomId: SHOWROOM, userId: CUSTOMER, customerName: 'Customer',
   status: 'pending', createdAt: serverTimestamp(),
   carImage: 'https://example.com/car.png', nationalId: '1234567',
@@ -115,7 +115,7 @@ test('fees in the rules match AppConstants', () => {
   assert.ok(rules.includes(`data.shipping_cost == ${value('shippingCost')}`));
   assert.ok(rules.includes(`data.tax_cost == ${value('taxCost')}`));
   assert.ok(rules.includes(
-    `carPrice + ${value('shippingCost') + value('taxCost')}`));
+    `carPrice * days + ${value('shippingCost') + value('taxCost')}`));
 });
 
 describe('unauthenticated', () => {
@@ -170,6 +170,12 @@ describe('users', () => {
     await assertFails(
       updateDoc(doc(as(OTHER), 'users', CUSTOMER), { name: 'x' }));
     await assertFails(deleteDoc(doc(as(CUSTOMER), 'users', CUSTOMER)));
+  });
+
+  test('customer profiles are private, showroom profiles are not', async () => {
+    await assertSucceeds(getDoc(doc(as(CUSTOMER), 'users', CUSTOMER)));
+    await assertSucceeds(getDoc(doc(as(CUSTOMER), 'users', SHOWROOM)));
+    await assertFails(getDoc(doc(as(SHOWROOM), 'users', CUSTOMER)));
   });
 
   test('only the showroom directory can be listed', async () => {
@@ -245,8 +251,29 @@ describe('checkout', () => {
   test('amounts cannot be tampered with', async () => {
     await assertFails(place({ total_payment: 1 }));
     await assertFails(place({ car_price: 1, total_payment: 2001 }));
-    await assertFails(place({ shipping_cost: 0, total_payment: 28000 }));
+    await assertFails(place({ shipping_cost: 0, total_payment: 55000 }));
+    await assertFails(place({ total_payment: 29000 }));
     await assertFails(place({ payment_currency: 'IDR' }));
+  });
+
+  test('rent is charged per started day, with one hour of grace', async () => {
+    const after = (hours) =>
+      Timestamp.fromMillis(start.toMillis() + hours * 3600000);
+    const cases = { 0: 1, 5: 1, 24: 1, 25: 1, 26: 2, 48: 2, 49: 2, 50: 3 };
+    for (const [hours, days] of Object.entries(cases)) {
+      const extra = { rental_end: after(Number(hours)) };
+      const total = 27000 * days + 2000;
+      await assertSucceeds(place({ ...extra, total_payment: total }));
+      await assertFails(place({ ...extra, total_payment: total + 27000 }));
+    }
+  });
+
+  test('a sale is charged once', async () => {
+    await seed((db) => setDoc(doc(db, 'cars', 'sale'),
+      car('sale', { purpose: 'sale' })));
+    const sale = { carID: 'sale', purpose: 'sale' };
+    await assertSucceeds(place({ ...sale, total_payment: 29000 }));
+    await assertFails(place({ ...sale, total_payment: 56000 }));
   });
 
   test('forged orders are rejected', async () => {
@@ -255,6 +282,8 @@ describe('checkout', () => {
     await assertFails(place({ carID: 'missing' }));
     await assertFails(place({ purpose: 'sale' }));
     await assertFails(place({ status: 'active' }));
+    await assertFails(place({ payment_status: 'paid' }));
+    await assertFails(place({ rental_start: end, rental_end: start }));
     await assertFails(place({ created_at: start }));
   });
 
@@ -279,6 +308,7 @@ describe('checkout', () => {
     const ref = doc(as(CUSTOMER), 'checkout', 'order1');
     await assertFails(updateDoc(ref, { status: 'active' }));
     await assertFails(updateDoc(ref, { total_payment: 1 }));
+    await assertFails(updateDoc(ref, { payment_status: 'paid' }));
     await assertFails(deleteDoc(ref));
     await assertSucceeds(updateDoc(ref, { hiddenForCustomer: true }));
   });
@@ -286,6 +316,7 @@ describe('checkout', () => {
   test('seller changes nothing but the status', async () => {
     const ref = doc(as(SHOWROOM), 'checkout', 'order1');
     await assertFails(updateDoc(ref, { total_payment: 1 }));
+    await assertFails(updateDoc(ref, { payment_status: 'paid' }));
     await assertFails(updateDoc(ref, { status: 'active', userId: OTHER }));
     await assertFails(updateDoc(ref, { hiddenForCustomer: true }));
     await assertFails(deleteDoc(ref));
@@ -293,19 +324,11 @@ describe('checkout', () => {
 });
 
 describe('rent_requests', () => {
-  const send = (extra, uid = CUSTOMER) =>
-    addDoc(collection(as(uid), 'rent_requests'), request(extra));
-
-  test('customer sends a request that mirrors the order', () =>
-    assertSucceeds(send()));
-
-  test('requests that differ from the order are rejected', async () => {
-    await assertFails(send({ price: '1' }));
-    await assertFails(send({ showroomId: OTHER }));
-    await assertFails(send({ status: 'active' }));
-    await assertFails(send({ requestId: 'missing' }));
-    await assertFails(send({ rental_end: start }));
-    await assertFails(send({ userId: OTHER }, OTHER));
+  test('clients cannot create requests: only the server does', async () => {
+    for (const uid of [CUSTOMER, SHOWROOM, OTHER]) {
+      await assertFails(
+        setDoc(doc(as(uid), 'rent_requests', 'order1'), request()));
+    }
   });
 
   test('dashboard query is limited to the seller', async () => {

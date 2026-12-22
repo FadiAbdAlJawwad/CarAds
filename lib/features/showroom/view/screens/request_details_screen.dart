@@ -93,7 +93,6 @@ class _RequestDetailsScreenState extends State<RequestDetailsScreen> {
                           formatAed(
                             context,
                             parseRequestPriceAed(widget.requestModel.price),
-                            perDay: widget.requestModel.isRent,
                           ),
                           style: context.titleBold18.copyWith(fontSize: 16),
                         ),

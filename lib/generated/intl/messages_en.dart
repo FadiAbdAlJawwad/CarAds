@@ -598,6 +598,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "Payment failed or was cancelled. Please try again.",
     ),
     "paymentMethods": MessageLookupByLibrary.simpleMessage("Payment Methods"),
+    "paymentProcessing": MessageLookupByLibrary.simpleMessage(
+      "Your payment is being confirmed. Do not pay again: press the button to check once more.",
+    ),
     "perDay": MessageLookupByLibrary.simpleMessage("/Day"),
     "percentageDisplay": m15,
     "phoneHint": MessageLookupByLibrary.simpleMessage("+971 XXXXXXXXX"),

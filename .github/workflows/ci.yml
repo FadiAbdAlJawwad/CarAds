@@ -31,9 +31,7 @@ jobs:
         run: |
           cat > .env <<'ENV'
           STRIPE_PUBLISHABLE_KEY=
-          STRIPE_PAYMENT_URL=
-          FCM_NOTIFICATION_URL=
-          DRIVE_UPLOAD_URL=
+          API_URL=
           ENV
 
       - run: flutter pub get

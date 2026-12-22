@@ -569,6 +569,9 @@ class MessageLookup extends MessageLookupByLibrary {
       "فشلت عملية الدفع أو تم إلغاؤها. يرجى المحاولة مرة أخرى.",
     ),
     "paymentMethods": MessageLookupByLibrary.simpleMessage("طرق الدفع"),
+    "paymentProcessing": MessageLookupByLibrary.simpleMessage(
+      "جارٍ تأكيد عملية الدفع. لا تدفع مرة أخرى، واضغط الزر لإعادة التحقق.",
+    ),
     "perDay": MessageLookupByLibrary.simpleMessage("/يوم"),
     "percentageDisplay": m15,
     "phoneHint": MessageLookupByLibrary.simpleMessage("+971 XXXXXXXXX"),

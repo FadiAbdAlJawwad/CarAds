@@ -1,9 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:car_ads/core/app_logger.dart';
-import 'package:car_ads/core/constant/api_constants.dart';
+import 'package:car_ads/core/services/backend_client.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:http/http.dart' as http;
 import '../../features/explore/logic/provider/car_ads_provider.dart';
 
 class CarFirestoreService {
@@ -54,37 +53,12 @@ class CarFirestoreService {
 
   Future<String?> uploadImageToDrive(File imageFile) async {
     try {
-      List<int> imageBytes = await imageFile.readAsBytes();
-      String base64Image = base64Encode(imageBytes);
-      String fileName = "car_${DateTime.now().millisecondsSinceEpoch}.png";
-
-      var response = await http.post(
-        Uri.parse(ApiConstants.driveUploadUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "image": base64Image,
-          "fileName": fileName,
-          "mimeType": "image/png",
-        }),
-      );
-
-      if (response.statusCode == 302) {
-        String? redirectedUrl = response.headers['location'];
-        if (redirectedUrl != null) {
-          response = await http.get(Uri.parse(redirectedUrl));
-        }
-      }
-
-      if (response.statusCode == 200) {
-        var data = jsonDecode(response.body);
-        if (data['status'] == 'success') {
-          return data['imageUrl'];
-        }
-      }
-      AppLogger.error('Failed to parse successful response from Drive bridge');
-      return null;
+      final result = await BackendClient().call('uploadImage', {
+        'image': base64Encode(await imageFile.readAsBytes()),
+      });
+      return result['imageUrl'] as String?;
     } catch (e) {
-      AppLogger.error('Drive image upload orchestration error', e);
+      AppLogger.error('Drive image upload error', e);
       return null;
     }
   }

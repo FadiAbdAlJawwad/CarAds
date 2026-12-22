@@ -332,6 +332,7 @@
 
   "unknownUser": "مستخدم غير معروف",
   "paymentFailedError": "فشلت عملية الدفع أو تم إلغاؤها. يرجى المحاولة مرة أخرى.",
+  "paymentProcessing": "جارٍ تأكيد عملية الدفع. لا تدفع مرة أخرى، واضغط الزر لإعادة التحقق.",
   "rentalRequestReceivedTitle": "تم استلام طلب الإيجار",
   "rentalRequestReceivedBody": "تم تقديم طلب الإيجار لسيارة {carName} بنجاح.",
   "newRentalRequestTitle": "طلب إيجار جديد!",

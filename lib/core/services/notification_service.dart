@@ -247,25 +247,13 @@ class NotificationService {
         'data': extraData ?? {},
       });
 
-      final userDoc = await _db.collection('users').doc(userId).get();
-
-      if (userDoc.exists) {
-        final data = userDoc.data();
-        final String? fcmToken = data?['fcmToken'];
-
-        if (fcmToken != null && fcmToken.isNotEmpty) {
-          await FcmSenderService().sendNotificationToUser(
-            targetFcmToken: fcmToken,
-            title: title,
-            body: body,
-            extraData: extraData,
-          );
-        } else {
-          AppLogger.warning(
-            "Push relay skipped: User $userId lacks a registered token.",
-          );
-        }
-      }
+      // 2. Push, through the backend
+      await FcmSenderService().sendNotificationToUser(
+        userId: userId,
+        title: title,
+        body: body,
+        extraData: extraData,
+      );
     } catch (e) {
       AppLogger.error(
         "Dual-notification orchestration failure for user $userId",

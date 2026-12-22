@@ -1043,6 +1043,10 @@ class SEn extends S {
       'Payment failed or was cancelled. Please try again.';
 
   @override
+  String get paymentProcessing =>
+      'Your payment is being confirmed. Do not pay again: press the button to check once more.';
+
+  @override
   String get rentalRequestReceivedTitle => 'Rental Request Received';
 
   @override

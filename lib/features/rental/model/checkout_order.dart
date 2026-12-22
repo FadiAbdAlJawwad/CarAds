@@ -75,6 +75,8 @@ class CheckoutOrder {
       'location': location,
       'showroomID': showroomId,
       'purpose': purpose ?? 'sale',
+      // Only the backend can change this, after asking Stripe.
+      'payment_status': 'pending',
     };
   }
 

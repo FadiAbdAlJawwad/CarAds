@@ -44,7 +44,33 @@ class CheckoutProvider with ChangeNotifier {
   bool _locationFetchFailed = false;
   bool get locationFetchFailed => _locationFetchFailed;
 
-  CheckoutProvider(this.car); 
+  CheckoutProvider(this.car);
+
+  /// Order whose payment may have gone through but is not confirmed yet.
+  /// While it is set, retrying confirms it instead of charging again.
+  String? _unconfirmedOrderId;
+
+  bool get _isRent => car.purpose == 'rent';
+
+  DateTime? get _rentalStart => rentalFromDate == null
+      ? null
+      : _checkoutService.combineDateAndTime(rentalFromDate!, rentalFromTime);
+
+  DateTime? get _rentalEnd => rentalUntilDate == null
+      ? null
+      : _checkoutService.combineDateAndTime(rentalUntilDate!, rentalUntilTime);
+
+  /// Car price times the rental days, in AED. One day until dates are picked.
+  int get carAmount {
+    final start = _rentalStart;
+    final end = _rentalEnd;
+    final days =
+        _isRent && start != null && end != null ? rentalDays(start, end) : 1;
+    return parseCarPriceAed(car.price) * days;
+  }
+
+  int get totalPayment =>
+      carAmount + AppConstants.shippingCost + AppConstants.taxCost;
 
   Future<void> fetchInitialLocation(BuildContext context) async {
     if (shippingPosition != null) return;
@@ -164,10 +190,13 @@ class CheckoutProvider with ChangeNotifier {
 
   Future<void> onContinue(BuildContext context) async {
     final loc = context.loc;
+    final messenger = ScaffoldMessenger.of(context);
     if (!(formKey.currentState?.validate() ?? false)) return;
 
-    final isRent = car.purpose == 'rent';
-    if (isRent && (rentalFromDate == null || rentalUntilDate == null)) {
+    final start = _rentalStart;
+    final end = _rentalEnd;
+    if (_isRent && (start == null || end == null || end.isBefore(start))) {
+      _showMessage(messenger, loc.fillRentalDatesError);
       return;
     }
 
@@ -191,12 +220,10 @@ class CheckoutProvider with ChangeNotifier {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
       final userId = authProvider.state.user?.uid;
       final userEmail = authProvider.state.user?.email;
-      final userName = authProvider.state.user?.name ?? loc.unknownUser;
       final profilePhone = authProvider.state.user?.phone;
 
       final carPrice = parseCarPriceAed(car.price);
-      final totalPayment =
-          carPrice + AppConstants.shippingCost + AppConstants.taxCost;
+      final now = DateTime.now();
 
       final nationalIdValue = idController.text.trim();
       final licenseValue = licenseController.text.trim();
@@ -208,14 +235,8 @@ class CheckoutProvider with ChangeNotifier {
         licenseNumber: licenseValue,
         idNumber: nationalIdValue,
         phoneNumber: phoneValue ?? '',
-        rentalStart: isRent ? _checkoutService.combineDateAndTime(
-          rentalFromDate!,
-          rentalFromTime,
-        ) : DateTime.now(),
-        rentalEnd: isRent ? _checkoutService.combineDateAndTime(
-          rentalUntilDate!,
-          rentalUntilTime,
-        ) : DateTime.now(),
+        rentalStart: _isRent ? start! : now,
+        rentalEnd: _isRent ? end! : now,
         totalPayment: totalPayment,
         currency: AppConstants.currency,
         shippingCost: AppConstants.shippingCost,
@@ -231,38 +252,44 @@ class CheckoutProvider with ChangeNotifier {
         purpose: car.purpose,
       );
 
-      final int amountInAed = totalPayment;
+      final String orderId;
+      if (_unconfirmedOrderId != null) {
+        orderId = _unconfirmedOrderId!;
+      } else {
+        final orderRef = await _checkoutService.submitCheckoutData(
+          checkoutData.toMap(),
+        );
+        orderId = orderRef.id;
 
-      AppLogger.info("Initiating Stripe payment for $amountInAed ${AppConstants.currency}");
-
-      bool isPaymentSuccessful = await StripePaymentService().makePayment(
-        context: context,
-        amountInAed: amountInAed,
-        currency: AppConstants.currency.toLowerCase(),
-      );
-
-      if (!isPaymentSuccessful) {
-        if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(loc.paymentFailedError),
-            ),
-          );
+        final result = await StripePaymentService().payForOrder(
+          orderId,
+          merchantName: loc.merchantName,
+        );
+        if (result == PaymentSheetResult.canceled) {
+          _showMessage(messenger, loc.paymentFailedError);
+          return;
         }
-        return;
+        // Also after a failure: the connection can drop after the charge.
+        _unconfirmedOrderId = orderId;
       }
 
-      final orderRef = await _checkoutService.submitCheckoutData(
-        checkoutData.toMap(),
-        customerName: userName,
-      );
+      final paid = await StripePaymentService().confirmPayment(orderId);
+      if (paid == null) {
+        _showMessage(messenger, loc.paymentProcessing);
+        return;
+      }
+      _unconfirmedOrderId = null;
+      if (!paid) {
+        _showMessage(messenger, loc.paymentFailedError);
+        return;
+      }
 
       if (userId != null) {
         await _notificationService.sendNotification(
           userId: userId,
           title: loc.rentalRequestReceivedTitle,
           body: loc.rentalRequestReceivedBody(car.carName ?? loc.unknown),
-          extraData: {'bookingId': orderRef.id, 'type': 'receipt'},
+          extraData: {'bookingId': orderId, 'type': 'receipt'},
         );
 
         if (car.showroomId != null) {
@@ -270,7 +297,7 @@ class CheckoutProvider with ChangeNotifier {
             userId: car.showroomId!,
             title: loc.newRentalRequestTitle,
             body: loc.newRentalRequestShowroomBody(car.carName ?? loc.unknown),
-            extraData: {'bookingId': orderRef.id, 'type': 'new_request'},
+            extraData: {'bookingId': orderId, 'type': 'new_request'},
           );
         }
       }
@@ -278,7 +305,7 @@ class CheckoutProvider with ChangeNotifier {
       if (context.mounted) {
         AppRouter.goTo(
           screenName: ScreenName.confirmRentScreen,
-          arguments: orderRef.id,
+          arguments: orderId,
         );
       }
     } catch (e) {
@@ -294,6 +321,11 @@ class CheckoutProvider with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  void _showMessage(ScaffoldMessengerState messenger, String message) {
+    if (!messenger.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
