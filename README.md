@@ -106,7 +106,7 @@ Unit tests cover core models and utilities and the explore feature, using `mockt
 
 ### Firestore Security Rules
 
-`firestore.rules` limits every document to its owner or to the two parties of an order, and derives order amounts from the listing. The emulator tests run in CI. To run them locally (Node.js 24.12+ and JDK 25+):
+`firestore.rules` limits every document to its owner or to the two parties of an order, and checks order amounts against the listing price. They cannot prove that a payment happened; that needs the server. The emulator tests run in CI. To run them locally (Node.js 24.12+ and JDK 25+):
 
 ```bash
 cd firestore-tests
