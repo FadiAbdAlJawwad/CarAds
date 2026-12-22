@@ -43,3 +43,28 @@ jobs:
       - run: flutter analyze --no-fatal-infos
 
       - run: flutter test
+
+  firestore-rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: firestore-tests
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: firestore-tests/package-lock.json
+
+      # firebase-tools requires JDK 25 or newer to run the emulator.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - run: npm ci
+
+      - run: npm test

@@ -12,18 +12,22 @@ class HistoryService {
         .snapshots()
         .map((snapshot) {
       return snapshot.docs
+          .where((doc) => doc.data()['hiddenForCustomer'] != true)
           .map((doc) => HistoryOrder.fromFirestore(doc))
           .toList();
     });
   }
 
+  /// Hides the orders from the customer's history. The documents stay, because
+  /// they are also the seller's request and revenue record.
   Future<void> clearHistory(String userId) async {
     final snapshot = await _firestore
         .collection('checkout')
         .where('userId', isEqualTo: userId)
         .get();
     for (final doc in snapshot.docs) {
-      await doc.reference.delete();
+      if (doc.data()['hiddenForCustomer'] == true) continue;
+      await doc.reference.update({'hiddenForCustomer': true});
     }
   }
 }

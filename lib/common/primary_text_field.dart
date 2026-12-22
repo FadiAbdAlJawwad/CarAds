@@ -1,6 +1,7 @@
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/core/extension/text_style_extension.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../core/constant/color_manager.dart';
 
 class PrimaryTextField extends StatefulWidget {
@@ -23,6 +24,7 @@ class PrimaryTextField extends StatefulWidget {
     this.focusNode,
     this.maxLines = 1,
     this.minLines,
+    this.inputFormatters,
   });
 
   final Function(dynamic value)? onSaved;
@@ -43,6 +45,7 @@ class PrimaryTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final int? maxLines;
   final int? minLines;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<PrimaryTextField> createState() => _PrimaryTextFieldState();
@@ -78,6 +81,7 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
           focusNode: widget.focusNode,
           onTap: widget.onTap,
           keyboardType: widget.keyboardType,
+          inputFormatters: widget.inputFormatters,
           onFieldSubmitted: widget.onSubmitted,
           validator: widget.validator,
           onChanged: widget.onChanged,
