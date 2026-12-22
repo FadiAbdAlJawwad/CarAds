@@ -34,6 +34,8 @@ class HistoryProvider with ChangeNotifier {
             notifyListeners();
           },
           onError: (error) {
+            // Signing out ends the stream; let the next init() resubscribe.
+            _userId = null;
             _isLoading = false;
             notifyListeners();
           },

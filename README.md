@@ -104,6 +104,16 @@ flutter test
 
 Unit tests cover core models and utilities and the explore feature, using `mocktail`.
 
+### Firestore Security Rules
+
+`firestore.rules` limits every document to its owner or to the two parties of an order, and checks order amounts against the listing price. They cannot prove that a payment happened; that needs the server. The emulator tests run in CI. To run them locally (Node.js 24.12+ and JDK 25+):
+
+```bash
+cd firestore-tests
+npm ci
+npm test
+```
+
 ## Roadmap
 
 - Move rental expiry to the server or compute it when data is read, so it no longer depends on an open dashboard.

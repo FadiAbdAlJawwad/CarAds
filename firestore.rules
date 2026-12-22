@@ -1,0 +1,301 @@
+rules_version = '2';
+
+// CarAds access model
+// -------------------
+// Authorization is based on document ownership, not on the `role` field:
+// the role is chosen by the user at sign-up and individual users can also post
+// ads, so `role` only decides which dashboard the app shows.
+//
+// `cars.showroomID`, `checkout.showroomID` and `rent_requests.showroomId` hold
+// the uid of the seller, whether a showroom or an individual.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function text(value, maxLength) {
+      return value is string && value.size() <= maxLength;
+    }
+
+    function optionalText(data, key, maxLength) {
+      return data.get(key, null) == null || text(data[key], maxLength);
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // Allowed booking transitions. New checkout documents carry no `status`,
+    // which the app displays as pending.
+    function validTransition(from, to) {
+      return (from == 'pending' && to in ['active', 'complete', 'rejected'])
+        || (from == 'active' && to == 'complete');
+    }
+
+    function sellerChangesStatusOnly() {
+      return changedKeys().hasOnly(['status'])
+        && validTransition(
+             resource.data.get('status', 'pending'),
+             request.resource.data.status);
+    }
+
+    // ---------- users ----------
+
+    match /users/{uid} {
+      // `get` stays open to signed-in users because the app still reads the
+      // recipient's fcmToken on the device before calling the push endpoint.
+      // TODO(security): once the push endpoint looks the token up itself,
+      // restrict to `isUser(uid) || resource.data.role == 'showroom'` and move
+      // the token and licence fields out of this document.
+      allow get: if signedIn();
+
+      // Showroom directory only; customers cannot be enumerated.
+      allow list: if signedIn() && resource.data.role == 'showroom';
+
+      allow create: if isUser(uid) && validNewUser(request.resource.data);
+
+      // `role`, `uid`, licence and rating fields are immutable from the client.
+      allow update: if isUser(uid)
+        && changedKeys().hasOnly(
+             ['name', 'phone', 'email', 'address', 'profileImage', 'fcmToken'])
+        && validProfile(request.resource.data);
+
+      allow delete: if false;
+    }
+
+    function validProfile(data) {
+      return text(data.name, 100)
+        && text(data.email, 320)
+        && optionalText(data, 'phone', 32)
+        && optionalText(data, 'address', 500)
+        && optionalText(data, 'profileImage', 2048)
+        && optionalText(data, 'fcmToken', 4096);
+    }
+
+    function validNewUser(data) {
+      return data.keys().hasOnly(
+               ['name', 'email', 'uid', 'phone', 'role', 'showroomName',
+                'commercialRegister', 'licenseImageUrl', 'address'])
+        && data.uid == request.auth.uid
+        && data.role in ['user', 'showroom']
+        // Firebase Auth lower-cases the address; the app stores it as typed.
+        && data.email.trim().lower() == request.auth.token.email.lower()
+        && optionalText(data, 'showroomName', 100)
+        && optionalText(data, 'commercialRegister', 100)
+        && optionalText(data, 'licenseImageUrl', 2048)
+        && validProfile(data);
+    }
+
+    // ---------- cars ----------
+
+    match /cars/{carId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             carFields().concat(['carID', 'createdAt']))
+        && request.resource.data.showroomID == request.auth.uid
+        && request.resource.data.carID == carId
+        && request.resource.data.createdAt == request.time
+        && validCar(request.resource.data);
+
+      // The owner (`showroomID`), `carID` and `createdAt` never change.
+      allow update: if signedIn()
+        && resource.data.showroomID == request.auth.uid
+        && request.resource.data.showroomID == request.auth.uid
+        && changedKeys().hasOnly(carFields())
+        && validCar(request.resource.data);
+
+      allow delete: if signedIn()
+        && resource.data.showroomID == request.auth.uid;
+    }
+
+    function carFields() {
+      return ['carName', 'carModel', 'year', 'mileage', 'condition', 'tankSize',
+              'gearType', 'description', 'price', 'contactName', 'contactPhone',
+              'adType', 'carImage', 'fuel', 'seats', 'doors', 'showroomID',
+              'showroomName', 'status', 'purpose', 'startDate', 'startTime',
+              'endDate', 'endTime'];
+    }
+
+    // Every field is type-checked: CarCardModel casts them to String, so one
+    // malformed ad would break the listings stream for every user.
+    function validCar(data) {
+      return text(data.carName, 100)
+        && text(data.carModel, 100)
+        && text(data.description, 5000)
+        && text(data.carImage, 2048)
+        && text(data.contactName, 100)
+        && text(data.contactPhone, 32)
+        && text(data.showroomName, 100)
+        && text(data.year, 50)
+        && text(data.mileage, 50)
+        && text(data.condition, 50)
+        && text(data.tankSize, 50)
+        && text(data.gearType, 50)
+        && text(data.adType, 50)
+        && text(data.fuel, 50)
+        && text(data.seats, 50)
+        && text(data.doors, 50)
+        && optionalText(data, 'startDate', 50)
+        && optionalText(data, 'startTime', 50)
+        && optionalText(data, 'endDate', 50)
+        && optionalText(data, 'endTime', 50)
+        // Whole thousands of AED ("27" = AED 27,000). The checkout rule
+        // derives the amount from this value, so it has to be a clean number.
+        && data.price is string
+        && data.price.matches('^[1-9][0-9]{0,5}$')
+        && data.status == 'available'
+        && data.purpose in ['sale', 'rent'];
+    }
+
+    // ---------- checkout ----------
+
+    match /checkout/{orderId} {
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid
+            || resource.data.showroomID == request.auth.uid);
+
+      allow create: if signedIn() && validNewOrder(request.resource.data);
+
+      allow update: if signedIn()
+        && ((resource.data.showroomID == request.auth.uid
+             && sellerChangesStatusOnly())
+            || (resource.data.userId == request.auth.uid
+                && changedKeys().hasOnly(['hiddenForCustomer'])
+                && request.resource.data.hiddenForCustomer == true));
+
+      // Orders are the seller's financial record: customers hide, never delete.
+      allow delete: if false;
+    }
+
+    // Amounts are derived from the listing, never trusted from the client.
+    // Fees mirror AppConstants.shippingCost and AppConstants.taxCost.
+    // This does not prove that a payment happened: only the server can.
+    function validNewOrder(data) {
+      let car = get(/databases/$(database)/documents/cars/$(data.carID)).data;
+      let carPrice = int(string(car.price).trim()) * 1000;
+      return data.keys().hasOnly(
+               ['license_number', 'id_number', 'phone_number', 'nationalId',
+                'driverLicenseNo', 'phoneNumber', 'rental_start', 'rental_end',
+                'total_payment', 'payment_currency', 'created_at',
+                'shipping_cost', 'tax_cost', 'car_name', 'carID', 'car_image',
+                'car_price', 'user_email', 'userId', 'location', 'showroomID',
+                'purpose'])
+        && data.userId == request.auth.uid
+        && data.showroomID == car.showroomID
+        && car.status == 'available'
+        && data.purpose == car.get('purpose', 'sale')
+        && carPrice > 0
+        && data.car_price == carPrice
+        && data.shipping_cost == 1000
+        && data.tax_cost == 1000
+        && data.total_payment == carPrice + 2000
+        && data.payment_currency == 'AED'
+        && data.created_at == request.time
+        && data.rental_start is timestamp
+        && data.rental_end is timestamp
+        && text(data.license_number, 32)
+        && text(data.id_number, 32)
+        && text(data.phone_number, 32)
+        && text(data.nationalId, 32)
+        && text(data.driverLicenseNo, 32)
+        && text(data.phoneNumber, 32)
+        && text(data.car_name, 100)
+        && text(data.car_image, 2048)
+        && optionalText(data, 'user_email', 320)
+        && optionalText(data, 'location', 500);
+    }
+
+    // ---------- rent_requests ----------
+
+    match /rent_requests/{requestDocId} {
+      allow read: if signedIn()
+        && (resource.data.showroomId == request.auth.uid
+            || resource.data.userId == request.auth.uid);
+
+      allow create: if signedIn() && validNewRequest(request.resource.data);
+
+      allow update: if signedIn()
+        && resource.data.showroomId == request.auth.uid
+        && sellerChangesStatusOnly();
+
+      allow delete: if false;
+    }
+
+    // A request is the seller-facing copy of an existing order, so every
+    // field that matters has to match that order.
+    function validNewRequest(data) {
+      let order =
+        get(/databases/$(database)/documents/checkout/$(data.requestId)).data;
+      return data.keys().hasOnly(
+               ['requestId', 'carId', 'carName', 'price', 'showroomId',
+                'userId', 'customerName', 'status', 'createdAt', 'carImage',
+                'nationalId', 'driverLicenseNo', 'phoneNumber', 'purpose',
+                'rental_end'])
+        && data.userId == request.auth.uid
+        && order.userId == request.auth.uid
+        && data.showroomId == order.showroomID
+        && data.carId == order.carID
+        && data.carName == order.car_name
+        && data.carImage == order.car_image
+        && data.price == string(order.total_payment)
+        && data.purpose == order.purpose
+        && data.rental_end == order.rental_end
+        && data.nationalId == order.id_number
+        && data.driverLicenseNo == order.license_number
+        && data.phoneNumber == order.phone_number
+        && data.status == 'pending'
+        && data.createdAt == request.time
+        && text(data.customerName, 100);
+    }
+
+    // ---------- notifications ----------
+
+    match /notifications/{notificationId} {
+      allow read, delete: if signedIn()
+        && resource.data.userId == request.auth.uid;
+
+      allow create: if signedIn()
+        && validNotification(request.resource.data)
+        && (request.resource.data.userId == request.auth.uid
+            || sharesOrder(request.resource.data));
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && changedKeys().hasOnly(['isRead'])
+        && request.resource.data.isRead == true;
+    }
+
+    function validNotification(data) {
+      return data.keys().hasOnly(
+               ['userId', 'title', 'body', 'time', 'isRead', 'data'])
+        && text(data.title, 200)
+        && text(data.body, 1000)
+        && data.time == request.time
+        && data.isRead == false
+        && data.data is map
+        && data.data.keys().hasOnly(['bookingId', 'type']);
+    }
+
+    // Writing to someone else's inbox requires an order between both users.
+    function sharesOrder(data) {
+      let order =
+        get(/databases/$(database)/documents/checkout/$(data.data.bookingId)).data;
+      return (order.userId == request.auth.uid
+              && order.showroomID == data.userId)
+        || (order.showroomID == request.auth.uid
+            && order.userId == data.userId);
+    }
+
+    // Any collection without a match block is denied by default.
+  }
+}

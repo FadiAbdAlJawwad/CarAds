@@ -1,5 +1,6 @@
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:car_ads/features/auth/logic/provider/auth_provider.dart';
+import 'package:car_ads/features/explore/logic/provider/car_ads_provider.dart';
 import 'package:car_ads/features/showroom/view/screens/showroom_home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -30,6 +31,12 @@ class _NavButtonBarState extends State<NavButtonBar> {
       final authProvider = context.read<AuthProvider>();
       if (authProvider.state.user == null) {
         authProvider.checkLoginStatus();
+      }
+
+      // Signing out ends the listings stream; restart it for the new session.
+      final carAdsProvider = context.read<CarAdsProvider>();
+      if (carAdsProvider.errorMessage != null) {
+        carAdsProvider.fetchAvailableCars();
       }
     });
   }

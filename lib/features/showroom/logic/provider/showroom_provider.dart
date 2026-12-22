@@ -5,6 +5,7 @@ import 'package:car_ads/features/showroom/model/booking_model.dart';
 import 'package:car_ads/features/showroom/model/rent_request_model.dart';
 import 'package:car_ads/core/extension/app_sizes.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:flutter/material.dart';
 
 class ShowroomProvider extends ChangeNotifier {
@@ -108,6 +109,10 @@ class ShowroomProvider extends ChangeNotifier {
       final doc = await _firestore
           .collection('rent_requests')
           .where('requestId', isEqualTo: requestId)
+          .where(
+            'showroomId',
+            isEqualTo: FirebaseAuth.instance.currentUser?.uid,
+          )
           .limit(1)
           .get();
 

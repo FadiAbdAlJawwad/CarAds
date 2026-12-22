@@ -15,6 +15,7 @@ import 'package:car_ads/features/add_ads/view/widgets/add_ads_purpose_toggle.dar
 import 'package:car_ads/features/add_ads/view/widgets/add_ads_rental_section.dart';
 import 'package:car_ads/features/explore/model/car_card_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../nav_button_bar/provider/nav_button_provider.dart';
 import '../../../nav_button_bar/view/screens/nav_button_bar.dart';
@@ -337,6 +338,9 @@ class _AddAdsScreenState extends State<AddAdsScreen> {
                           controller: priceController,
                           hint: context.loc.addPriceHint,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
                           validator: (val) => val == null || val.isEmpty
                               ? context.loc.priceEmptyError
                               : val.validateGeneric(context, context.loc.price),
