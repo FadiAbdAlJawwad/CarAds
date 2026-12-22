@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:car_ads/core/app_logger.dart';
 import 'package:car_ads/features/explore/logic/provider/car_ads_provider.dart';
 import 'package:car_ads/features/nav_button_bar/provider/nav_button_provider.dart';
@@ -25,19 +24,9 @@ import 'package:flutter_stripe/flutter_stripe.dart';
 import 'core/services/notification_service.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-class MyHttpOverrides extends HttpOverrides {
-  @override
-  HttpClient createHttpClient(SecurityContext? context) {
-    return super.createHttpClient(context)
-      ..badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-  }
-}
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
-  HttpOverrides.global = MyHttpOverrides();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
 
