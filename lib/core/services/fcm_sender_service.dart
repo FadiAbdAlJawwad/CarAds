@@ -1,6 +1,4 @@
-import 'dart:convert';
-import 'package:car_ads/core/constant/api_constants.dart';
-import 'package:http/http.dart' as http;
+import 'package:car_ads/core/services/backend_client.dart';
 import '../app_logger.dart';
 
 class FcmSenderService {
@@ -8,31 +6,29 @@ class FcmSenderService {
   static final FcmSenderService _instance = FcmSenderService._internal();
   factory FcmSenderService() => _instance;
 
+  final BackendClient _backend = BackendClient();
+
+  /// Asks the backend to push to [userId]. The backend looks up the device
+  /// token and checks that the sender shares the order in [extraData].
   Future<void> sendNotificationToUser({
-    required String targetFcmToken,
+    required String userId,
     required String title,
     required String body,
     Map<String, dynamic>? extraData,
   }) async {
     try {
-      final response = await http.post(
-        Uri.parse(ApiConstants.fcmNotificationUrl),
-        headers: {"Content-Type": "application/json"},
-        body: jsonEncode({
-          "token": targetFcmToken,
-          "title": title,
-          "body": body,
-          "data": extraData ?? {},
-        }),
-      );
-
-      if (response.statusCode == 200 || response.statusCode == 302) {
-        AppLogger.info("FCM relay successful.");
-      } else {
-        AppLogger.error("FCM bridge rejection. Status: ${response.statusCode}");
+      final result = await _backend.call('notify', {
+        'userId': userId,
+        'title': title,
+        'body': body,
+        'bookingId': ?extraData?['bookingId'],
+        'type': ?extraData?['type'],
+      });
+      if (result['sent'] != true) {
+        AppLogger.warning("Push skipped: user $userId has no reachable device.");
       }
     } catch (e) {
-      AppLogger.error("Push relay communication failure", e);
+      AppLogger.error("Push relay failure", e);
     }
   }
 }

@@ -2800,6 +2800,16 @@ class S {
     );
   }
 
+  /// `Your payment is being confirmed. Do not pay again: press the button to check once more.`
+  String get paymentProcessing {
+    return Intl.message(
+      'Your payment is being confirmed. Do not pay again: press the button to check once more.',
+      name: 'paymentProcessing',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Rental Request Received`
   String get rentalRequestReceivedTitle {
     return Intl.message(

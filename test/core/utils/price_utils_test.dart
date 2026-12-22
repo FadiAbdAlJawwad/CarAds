@@ -2,6 +2,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:car_ads/core/utils/price_utils.dart';
 
 void main() {
+  group('rentalDays', () {
+    final start = DateTime.utc(2027, 1, 1, 9);
+
+    test('counts started days with one hour of grace', () {
+      const cases = {0: 1, 5: 1, 24: 1, 25: 1, 26: 2, 48: 2, 49: 2, 50: 3};
+      cases.forEach((hours, days) {
+        expect(
+          rentalDays(start, start.add(Duration(hours: hours))),
+          days,
+          reason: '$hours hours',
+        );
+      });
+    });
+  });
+
   group('parseCarPriceAed', () {
     test('parses thousands correctly', () {
       expect(parseCarPriceAed('27'), 27000);

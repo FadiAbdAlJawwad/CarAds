@@ -2017,6 +2017,12 @@ abstract class S {
   /// **'Payment failed or was cancelled. Please try again.'**
   String get paymentFailedError;
 
+  /// No description provided for @paymentProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is being confirmed. Do not pay again: press the button to check once more.'**
+  String get paymentProcessing;
+
   /// No description provided for @rentalRequestReceivedTitle.
   ///
   /// In en, this message translates to:

@@ -1,11 +1,9 @@
-import 'dart:convert';
-import 'package:car_ads/core/constant/api_constants.dart';
-import 'package:car_ads/core/utils/stripe_utils.dart';
+import 'package:car_ads/core/services/backend_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
-import 'package:http/http.dart' as http;
 import '../app_logger.dart';
-import '../extension/app_sizes.dart';
+
+enum PaymentSheetResult { completed, canceled, failed }
 
 class StripePaymentService {
   StripePaymentService._internal();
@@ -13,88 +11,59 @@ class StripePaymentService {
       StripePaymentService._internal();
   factory StripePaymentService() => _instance;
 
-  Future<bool> makePayment({
-    required BuildContext context,
-    required int amountInAed,
-    String currency = 'aed',
+  final BackendClient _backend = BackendClient();
+
+  /// Opens the Payment Sheet for an existing order. The backend computes the
+  /// amount. The result is not proof of payment: call [confirmPayment].
+  Future<PaymentSheetResult> payForOrder(
+    String orderId, {
+    required String merchantName,
   }) async {
-    final loc = context.loc;
     try {
-      int amountInCents = toStripeMinorUnits(amountInAed);
-
-      AppLogger.info(
-        "Fetching Payment Intent for $amountInAed $currency...",
-      );
-      String? clientSecret = await _fetchPaymentIntent(amountInCents, currency);
-
-      if (clientSecret == null) {
-        AppLogger.error(
-          "Client Secret acquisition failed. Aborting transaction.",
-        );
-        return false;
-      }
+      final payment = await _backend.call('createPayment', {
+        'orderId': orderId,
+      });
 
       await Stripe.instance.initPaymentSheet(
         paymentSheetParameters: SetupPaymentSheetParameters(
-          paymentIntentClientSecret: clientSecret,
-          merchantDisplayName: loc.merchantName,
+          paymentIntentClientSecret: payment['client_secret'] as String,
+          merchantDisplayName: merchantName,
           style: ThemeMode.light,
           appearance: const PaymentSheetAppearance(
             colors: PaymentSheetAppearanceColors(primary: Colors.black),
           ),
         ),
       );
-
-      // Display Payment Sheet to user
       await Stripe.instance.presentPaymentSheet();
-
-      AppLogger.info("Transaction confirmed successfully via Stripe.");
-      return true;
+      return PaymentSheetResult.completed;
     } on StripeException catch (e) {
       if (e.error.code == FailureCode.Canceled) {
-        AppLogger.warning("User manually cancelled the payment process.");
-      } else {
-        AppLogger.error("Stripe SDK Exception: ${e.error.localizedMessage}");
+        return PaymentSheetResult.canceled;
       }
-      return false;
+      AppLogger.error("Stripe SDK error: ${e.error.localizedMessage}");
+      return PaymentSheetResult.failed;
     } catch (e) {
-      AppLogger.error("Architectural Payment Failure: $e");
-      return false;
+      AppLogger.error("Payment failure", e);
+      return PaymentSheetResult.failed;
     }
   }
 
-  Future<String?> _fetchPaymentIntent(int amount, String currency) async {
-    try {
-      var response = await http.post(
-        Uri.parse(ApiConstants.stripePaymentUrl),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'action': 'createPaymentIntent',
-          'amount': amount.toString(),
-          'currency': currency,
-        }),
-      );
-
-      if (response.statusCode == 302) {
-        final location = response.headers['location'];
-        if (location != null) {
-          response = await http.get(Uri.parse(location));
-        }
+  /// Asks the backend to verify the payment with Stripe and to forward the
+  /// order to the seller. Returns null if no definite answer was received.
+  Future<bool?> confirmPayment(String orderId, {int attempts = 3}) async {
+    for (var attempt = 1; attempt <= attempts; attempt++) {
+      try {
+        final result = await _backend.call('confirmPayment', {
+          'orderId': orderId,
+        });
+        return result['paid'] == true;
+      } catch (e) {
+        AppLogger.error("Payment confirmation attempt $attempt failed", e);
       }
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data['status'] == 'success') {
-          return data['client_secret'];
-        }
-        AppLogger.error("Backend returned logic error: ${data['message']}");
-      } else {
-        AppLogger.error("API link failure. Status: ${response.statusCode}");
+      if (attempt < attempts) {
+        await Future<void>.delayed(Duration(seconds: attempt * 2));
       }
-      return null;
-    } catch (e) {
-      AppLogger.error("GAS Bridge Communication Error: $e");
-      return null;
     }
+    return null;
   }
 }

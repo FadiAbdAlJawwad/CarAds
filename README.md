@@ -36,7 +36,7 @@ A Flutter marketplace that connects customers with car showrooms. Customers brow
 |---|---|
 | Framework | Flutter, Dart |
 | State management | Provider |
-| Backend | Firebase Auth, Cloud Firestore, Firebase Cloud Messaging |
+| Backend | Firebase Auth, Cloud Firestore, Firebase Cloud Messaging, Google Apps Script |
 | Payments | `flutter_stripe` (Payment Sheet) |
 | Device | `image_picker`, `geolocator`, `geocoding`, `flutter_secure_storage`, `url_launcher` |
 | Configuration | `flutter_dotenv` |
@@ -52,7 +52,12 @@ The code is organised **by feature**. Each feature folder holds its own layers:
 
 Code shared by several features lives in `core/` (services, theme, routes, constants) and `common/` (reusable widgets).
 
-**Payments:** the app never holds a Stripe secret key. It asks a server endpoint to create the payment intent, receives only the client secret, and opens the Stripe Payment Sheet with it.
+**Payments:** the app never holds a Stripe secret key and never sends an amount.
+
+1. The app creates an unpaid order in Firestore. The Security Rules check its total against the listing price.
+2. The server verifies the Firebase ID token, computes the amount from Firestore and creates the payment intent.
+3. The app opens the Stripe Payment Sheet with the client secret.
+4. The server asks Stripe whether the exact amount was received. Only then does it mark the order as paid and create the seller's request. A scheduled job does the same for apps that were closed in between.
 
 ```text
 lib/
@@ -75,7 +80,7 @@ lib/
 
 ## Run locally
 
-Requirements: Flutter (stable), a Firebase project, and the server endpoints listed below.
+Requirements: Flutter (stable), a Firebase project, and the backend in [`server/`](server/README.md).
 
 ```bash
 git clone https://github.com/FadiAbdAlJawwad/CarAds.git
@@ -87,10 +92,9 @@ flutter pub get
 2. Create a `.env` file in the project root (it is git-ignored) with these keys:
    ```
    STRIPE_PUBLISHABLE_KEY=
-   STRIPE_PAYMENT_URL=
-   FCM_NOTIFICATION_URL=
-   DRIVE_UPLOAD_URL=
+   API_URL=
    ```
+   `API_URL` is the web app URL of the backend; [server/README.md](server/README.md) explains how to deploy it.
 3. Run the app:
    ```bash
    flutter run
@@ -104,9 +108,9 @@ flutter test
 
 Unit tests cover core models and utilities and the explore feature, using `mocktail`.
 
-### Firestore Security Rules
+### Firestore Security Rules and server
 
-`firestore.rules` limits every document to its owner or to the two parties of an order, and checks order amounts against the listing price. They cannot prove that a payment happened; that needs the server. The emulator tests run in CI. To run them locally (Node.js 24.12+ and JDK 25+):
+`firestore.rules` limits every document to its owner or to the two parties of an order, and checks order amounts against the listing price. Only the server can mark an order as paid. The tests cover the rules and `server/Code.gs` with the Firestore emulator, and run in CI. To run them locally (Node.js 24.12+ and JDK 25+):
 
 ```bash
 cd firestore-tests

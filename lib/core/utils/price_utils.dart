@@ -21,6 +21,16 @@ int parseRequestPriceAed(String? stored) {
   return parsed;
 }
 
+/// Started rental days with one hour of grace, at least one.
+/// Mirrors `rentalDays` in `firestore.rules` and `server/Code.gs`.
+int rentalDays(DateTime start, DateTime end) {
+  const hourMs = Duration.millisecondsPerHour;
+  const dayMs = Duration.millisecondsPerDay;
+  final ms = end.millisecondsSinceEpoch - start.millisecondsSinceEpoch;
+  final days = ((ms - hourMs) / dayMs).ceil();
+  return days < 1 ? 1 : days;
+}
+
 /// Pure core function formatting AED prices into standard Western digits with localized text.
 String formatAedCore(
   int amount, {

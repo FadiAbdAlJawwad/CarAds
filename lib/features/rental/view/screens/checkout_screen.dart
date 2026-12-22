@@ -27,8 +27,6 @@ class _CheckoutState extends State<Checkout> {
   @override
   Widget build(BuildContext context) {
     final carPrice = parseCarPriceAed(widget.car.price);
-    final totalPayment =
-        carPrice + AppConstants.shippingCost + AppConstants.taxCost;
 
     return ChangeNotifierProvider(
       create: (_) => CheckoutProvider(widget.car),
@@ -99,11 +97,13 @@ class _CheckoutState extends State<Checkout> {
                     carPrice: carPrice,
                   ),
                   context.addVerticalSpace(24),
-                  CheckoutPriceDetails(
-                    carPrice: carPrice,
-                    shippingCost: AppConstants.shippingCost,
-                    taxCost: AppConstants.taxCost,
-                    totalPayment: totalPayment,
+                  Consumer<CheckoutProvider>(
+                    builder: (context, p, _) => CheckoutPriceDetails(
+                      carPrice: p.carAmount,
+                      shippingCost: AppConstants.shippingCost,
+                      taxCost: AppConstants.taxCost,
+                      totalPayment: p.totalPayment,
+                    ),
                   ),
                   context.addVerticalSpace(24),
                 ],

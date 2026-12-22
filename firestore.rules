@@ -50,12 +50,11 @@ service cloud.firestore {
     // ---------- users ----------
 
     match /users/{uid} {
-      // `get` stays open to signed-in users because the app still reads the
-      // recipient's fcmToken on the device before calling the push endpoint.
-      // TODO(security): once the push endpoint looks the token up itself,
-      // restrict to `isUser(uid) || resource.data.role == 'showroom'` and move
-      // the token and licence fields out of this document.
-      allow get: if signedIn();
+      // Showroom profiles are public to signed-in users, which includes their
+      // fcmToken and licence fields. The token is useless without the server's
+      // credentials; the licence fields still belong in a private document.
+      allow get: if isUser(uid)
+        || (signedIn() && resource.data.role == 'showroom');
 
       // Showroom directory only; customers cannot be enumerated.
       allow list: if signedIn() && resource.data.role == 'showroom';
@@ -177,19 +176,31 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Started days with one hour of grace, at least one. Mirrors rentalDays()
+    // in server/Code.gs and rentalDays() in the app.
+    function rentalDays(start, end) {
+      let days = (end.toMillis() - start.toMillis() - 3600000 + 86399999)
+        / 86400000;
+      return days < 1 ? 1 : days;
+    }
+
     // Amounts are derived from the listing, never trusted from the client.
     // Fees mirror AppConstants.shippingCost and AppConstants.taxCost.
-    // This does not prove that a payment happened: only the server can.
+    // `payment_status` starts as pending; only the server (which bypasses these
+    // rules) can mark an order as paid, after asking Stripe.
     function validNewOrder(data) {
       let car = get(/databases/$(database)/documents/cars/$(data.carID)).data;
       let carPrice = int(string(car.price).trim()) * 1000;
+      let days = car.get('purpose', 'sale') == 'rent'
+        ? rentalDays(data.rental_start, data.rental_end) : 1;
       return data.keys().hasOnly(
                ['license_number', 'id_number', 'phone_number', 'nationalId',
                 'driverLicenseNo', 'phoneNumber', 'rental_start', 'rental_end',
                 'total_payment', 'payment_currency', 'created_at',
                 'shipping_cost', 'tax_cost', 'car_name', 'carID', 'car_image',
                 'car_price', 'user_email', 'userId', 'location', 'showroomID',
-                'purpose'])
+                'purpose', 'payment_status'])
+        && data.payment_status == 'pending'
         && data.userId == request.auth.uid
         && data.showroomID == car.showroomID
         && car.status == 'available'
@@ -198,11 +209,12 @@ service cloud.firestore {
         && data.car_price == carPrice
         && data.shipping_cost == 1000
         && data.tax_cost == 1000
-        && data.total_payment == carPrice + 2000
+        && data.total_payment == carPrice * days + 2000
         && data.payment_currency == 'AED'
         && data.created_at == request.time
         && data.rental_start is timestamp
         && data.rental_end is timestamp
+        && data.rental_end >= data.rental_start
         && text(data.license_number, 32)
         && text(data.id_number, 32)
         && text(data.phone_number, 32)
@@ -222,40 +234,14 @@ service cloud.firestore {
         && (resource.data.showroomId == request.auth.uid
             || resource.data.userId == request.auth.uid);
 
-      allow create: if signedIn() && validNewRequest(request.resource.data);
+      // Created by the server once Stripe confirms the payment.
+      allow create: if false;
 
       allow update: if signedIn()
         && resource.data.showroomId == request.auth.uid
         && sellerChangesStatusOnly();
 
       allow delete: if false;
-    }
-
-    // A request is the seller-facing copy of an existing order, so every
-    // field that matters has to match that order.
-    function validNewRequest(data) {
-      let order =
-        get(/databases/$(database)/documents/checkout/$(data.requestId)).data;
-      return data.keys().hasOnly(
-               ['requestId', 'carId', 'carName', 'price', 'showroomId',
-                'userId', 'customerName', 'status', 'createdAt', 'carImage',
-                'nationalId', 'driverLicenseNo', 'phoneNumber', 'purpose',
-                'rental_end'])
-        && data.userId == request.auth.uid
-        && order.userId == request.auth.uid
-        && data.showroomId == order.showroomID
-        && data.carId == order.carID
-        && data.carName == order.car_name
-        && data.carImage == order.car_image
-        && data.price == string(order.total_payment)
-        && data.purpose == order.purpose
-        && data.rental_end == order.rental_end
-        && data.nationalId == order.id_number
-        && data.driverLicenseNo == order.license_number
-        && data.phoneNumber == order.phone_number
-        && data.status == 'pending'
-        && data.createdAt == request.time
-        && text(data.customerName, 100);
     }
 
     // ---------- notifications ----------

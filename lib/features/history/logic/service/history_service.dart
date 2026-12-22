@@ -13,6 +13,8 @@ class HistoryService {
         .map((snapshot) {
       return snapshot.docs
           .where((doc) => doc.data()['hiddenForCustomer'] != true)
+          // Older orders have no payment_status.
+          .where((doc) => (doc.data()['payment_status'] ?? 'paid') == 'paid')
           .map((doc) => HistoryOrder.fromFirestore(doc))
           .toList();
     });

@@ -1037,6 +1037,10 @@ class SAr extends S {
       'فشلت عملية الدفع أو تم إلغاؤها. يرجى المحاولة مرة أخرى.';
 
   @override
+  String get paymentProcessing =>
+      'جارٍ تأكيد عملية الدفع. لا تدفع مرة أخرى، واضغط الزر لإعادة التحقق.';
+
+  @override
   String get rentalRequestReceivedTitle => 'تم استلام طلب الإيجار';
 
   @override

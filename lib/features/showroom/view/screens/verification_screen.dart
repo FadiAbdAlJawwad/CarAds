@@ -67,14 +67,14 @@ class _VerificationScreenState extends State<VerificationScreen> {
             subtitle: widget.userData['commercialLicenseNumber'] ?? context.loc.notAvailable,
             isVerified: isLicenseVerified,
             onVerify: () async {
-              final String? uploadedUrl = await AppRouter.goTo<String>(
+              final String? imagePath = await AppRouter.goTo<String>(
                 screenName: ScreenName.licenseUploadScreen,
               );
 
-              if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+              if (imagePath != null && imagePath.isNotEmpty) {
                 setState(() {
                   isLicenseVerified = true;
-                  widget.userData['licenseImageUrl'] = uploadedUrl;
+                  widget.userData['licenseImagePath'] = imagePath;
                 });
               }
             },
@@ -135,7 +135,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
       phone: widget.userData['phone'],
       role: widget.userData['role'],
       commercialLicenseNumber: widget.userData['commercialLicenseNumber'],
-      licenseImageUrl: widget.userData['licenseImageUrl'],
+      licenseImagePath: widget.userData['licenseImagePath'],
       address: widget.userData['address'],
     );
 

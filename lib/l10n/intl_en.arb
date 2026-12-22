@@ -332,6 +332,7 @@
 
   "unknownUser": "Unknown User",
   "paymentFailedError": "Payment failed or was cancelled. Please try again.",
+  "paymentProcessing": "Your payment is being confirmed. Do not pay again: press the button to check once more.",
   "rentalRequestReceivedTitle": "Rental Request Received",
   "rentalRequestReceivedBody": "Your rental request for {carName} has been successfully submitted.",
   "newRentalRequestTitle": "New Rental Request!",

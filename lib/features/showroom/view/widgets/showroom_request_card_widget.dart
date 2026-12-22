@@ -70,7 +70,6 @@ class ShowroomRequestCardWidget extends StatelessWidget {
                           formatAed(
                             context,
                             parseRequestPriceAed(request.price),
-                            perDay: request.isRent,
                           ),
                           style: context.bodyBold.copyWith(color: Colors.black),
                         ),

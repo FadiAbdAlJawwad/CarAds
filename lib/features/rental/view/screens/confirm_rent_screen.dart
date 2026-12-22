@@ -149,7 +149,8 @@ class ConfirmRentScreen extends StatelessWidget {
         ),
         context.addVerticalSpace(24),
         CheckoutPriceDetails(
-          carPrice: order.carPrice,
+          carPrice:
+              order.totalPayment - order.shippingCost - order.taxCost,
           shippingCost: order.shippingCost,
           taxCost: order.taxCost,
           totalPayment: order.totalPayment,

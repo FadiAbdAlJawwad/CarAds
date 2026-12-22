@@ -94,7 +94,7 @@ class AuthProvider extends ChangeNotifier {
     required String phone,
     required String role,
     String? commercialLicenseNumber,
-    String? licenseImageUrl,
+    String? licenseImagePath,
     String? address,
   }) async {
     final loc = context.loc;
@@ -118,14 +118,29 @@ class AuthProvider extends ChangeNotifier {
         if (role == 'showroom') {
           userData['showroomName'] = name;
           userData['commercialRegister'] = commercialLicenseNumber ?? '';
-          userData['licenseImageUrl'] = licenseImageUrl ?? '';
           userData['address'] = address ?? '';
         }
 
-        await _firestore
-            .collection(AppConstants.usersCollection)
-            .doc(user.uid)
-            .set(userData);
+        try {
+          if (role == 'showroom') {
+            final licenseUrl = licenseImagePath == null
+                ? null
+                : await _firestoreService.uploadImageToDrive(
+                    File(licenseImagePath),
+                  );
+            if (licenseUrl == null) throw loc.uploadFailedError;
+            userData['licenseImageUrl'] = licenseUrl;
+          }
+          await _firestore
+              .collection(AppConstants.usersCollection)
+              .doc(user.uid)
+              .set(userData);
+        } catch (_) {
+          // Without a profile the account is unusable and its e-mail is taken,
+          // so remove it and let the user sign up again.
+          await user.delete();
+          rethrow;
+        }
         await _storeUserDataLocal(user.uid, role: role);
         await _notificationService.updateFcmTokenForUser(user.uid);
         await fetchUserData();
