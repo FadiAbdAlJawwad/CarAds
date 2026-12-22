@@ -126,6 +126,8 @@ service cloud.firestore {
               'endDate', 'endTime'];
     }
 
+    // Every field is type-checked: CarCardModel casts them to String, so one
+    // malformed ad would break the listings stream for every user.
     function validCar(data) {
       return text(data.carName, 100)
         && text(data.carModel, 100)
@@ -133,6 +135,20 @@ service cloud.firestore {
         && text(data.carImage, 2048)
         && text(data.contactName, 100)
         && text(data.contactPhone, 32)
+        && text(data.showroomName, 100)
+        && text(data.year, 50)
+        && text(data.mileage, 50)
+        && text(data.condition, 50)
+        && text(data.tankSize, 50)
+        && text(data.gearType, 50)
+        && text(data.adType, 50)
+        && text(data.fuel, 50)
+        && text(data.seats, 50)
+        && text(data.doors, 50)
+        && optionalText(data, 'startDate', 50)
+        && optionalText(data, 'startTime', 50)
+        && optionalText(data, 'endDate', 50)
+        && optionalText(data, 'endTime', 50)
         // Whole thousands of AED ("27" = AED 27,000). The checkout rule
         // derives the amount from this value, so it has to be a clean number.
         && data.price is string

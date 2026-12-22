@@ -209,6 +209,16 @@ describe('cars', () => {
     await assertFails(post({ createdAt: start }));
   });
 
+  test('every form field must be a string', async () => {
+    const { carID, createdAt, ...form } = car('car1');
+    const ref = doc(as(SHOWROOM), 'cars', 'car1');
+    for (const field of Object.keys(form)) {
+      await assertFails(updateDoc(ref, { [field]: 1 }));
+      await assertFails(
+        setDoc(doc(as(SHOWROOM), 'cars', 'c2'), car('c2', { [field]: 1 })));
+    }
+  });
+
   test('only the owner edits, and ownership cannot move', async () => {
     const edit = (uid, data) => updateDoc(doc(as(uid), 'cars', 'car1'), data);
     const { carID, createdAt, ...form } = car('car1', { price: '30' });
